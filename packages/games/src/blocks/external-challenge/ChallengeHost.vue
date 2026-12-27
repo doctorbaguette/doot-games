@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, inject, onMounted, onUnmounted, ref, watch } from 'vue'
 import { injectDootRoom } from '@doot-games/engine/vue'
 import type { RelayValue } from '@doot-games/engine'
 import type { ExternalChallengeContent } from './block'
 import ChallengePlayer from './ChallengePlayer.vue'
 import { acceptBetRequest, bracket, champion, confirmMatch, correctWinner, createTournament, currentMatch, dependentMatches, openBetting, roundName, startMatch, type Tournament } from './tournament'
-import { betChannel } from './betting'
+import { betChannel, parseBetRequest } from './betting'
+import { BIRTHDAY_POINTS_KEY, canAffordGlobalBet } from './globalBetting'
 const props = defineProps<{ content: ExternalChallengeContent }>()
 const room = injectDootRoom()
+const globalPoints = inject(BIRTHDAY_POINTS_KEY, null)
 const winner = ref('')
 const correctionId = ref('')
 const correctionWinner = ref('')
@@ -39,6 +41,10 @@ function receiveBet(value: unknown, key: string) {
   if (!editable.value) return
   const t = latest().tournament
   if (!t) return
+  if (globalPoints) {
+    const request = parseBetRequest(room.round.value.index, key, value)
+    if (!request || !canAffordGlobalBet(globalPoints.value, t, request.playerId)) return
+  }
   const next = acceptBetRequest(t, room.round.value.index, key, value)
   if (next !== t) publish(next)
 }
@@ -175,4 +181,5 @@ summary { cursor:pointer; font-weight:800; }
 .error { color:var(--ink); background:#ee614e25; border:1px solid #ee614e; padding:12px; border-radius:8px; }
 .confirmation { max-width:560px; border:2px solid #e5aa39; padding:20px; border-radius:14px; background:var(--surface-2); display:grid; gap:14px; }
 .confirmation h3 { margin:0; }
+@media(max-width:700px) { .host-controls { min-width:0; padding:10px; }.host-controls .btn { max-width:100%; white-space:normal; min-height:44px; overflow-wrap:anywhere; }.correction,.confirmation { box-sizing:border-box; min-width:0; width:100%; padding:12px; }summary { display:flex; align-items:center; min-height:44px; }.host-controls p { overflow-wrap:anywhere; } }
 </style>

@@ -22,8 +22,8 @@ Spielerregistrierung noch eine neue Datenbankstruktur oder einen Board-Editor.
    `http://localhost:3000/play/RAUMCODE` am selben PC; am Smartphone im selben WLAN
    die Netzwerkadresse des PCs statt `localhost`, z. B.
    `http://192.168.1.20:3000/play/RAUMCODE`. Vier unterschiedliche Namen verwenden.
-   Alle sollten vor dem ersten Feld auf dem Board ankommen.
-4. Am Host ein beliebiges freies Feld über **Feld starten** auswählen:
+   Alle sollten vor dem ersten Feld in der Gameshow-Lobby ankommen.
+4. Am Host **Gameshow starten** klicken und ein beliebiges freies Feld über **Feld starten** auswählen:
    - **BRAINS:** Die Spieler wählen eine der vier Antworten und drücken
      **Lock it in**. Der Host sperrt bei Bedarf mit **Lock voting**, wählt
      **Reveal** und anschließend **Final results**.
@@ -40,7 +40,7 @@ Spielerregistrierung noch eine neue Datenbankstruktur oder einen Board-Editor.
      **Final results** drücken.
 5. Nach jedem Ergebnis **Zurück zum Board · Feld abschließen** drücken. Erst
    dieser Schritt markiert das Feld als abgeschlossen und übernimmt seine
-   Platzierungspunkte. Die Smartphones zeigen ebenfalls wieder das Board.
+   globalen Feldpunkte und die Netto-Wettbeiträge. Die Smartphones zeigen ebenfalls wieder das Board.
 6. Die übrigen Felder in beliebiger Reihenfolge spielen. Bereits gespielte Felder
    sind gesperrt. Nach drei Feldern zeigt das Board die abgeschlossene Gameshow.
 
@@ -51,12 +51,15 @@ in einem frischen Browserkontext geöffnet werden; dieser erhält einen neuen Ra
 
 ## Wertung
 
-Die Spielpunkte der bestehenden Spiele bleiben unverändert: zum Beispiel 1000
-pro gewonnenem Turniermatch und 300 pro richtigem Zuschauertipp. Für das Board
-gilt weiterhin **Doots bisherige Session-Regel**: 5/3/2/1 Platzierungspunkte je
-Feld, nur für Spieler mit positiven Spielpunkten. Auch Gleichstände werden genau
-wie bisher behandelt. Die Regel wird von linearen Sessions und Board gemeinsam
-verwendet. Es gibt keine neue Gesamtpunkteformel.
+Der Prototyp verwendet 100 Punkte für richtige BRAINS-Antworten, 200 für
+DRAW-Abstimmungssieger (auch Gleichstände) und 300 für den VERSUS-Turnierchampion.
+Gespeicherte Boards verwenden die eigenen Feldwerte. Zuschauerwetten kosten im
+Birthday-Modus 10 globale Punkte; richtig gibt 20 zurück, falsch verliert 10.
+Ohne mindestens 10 verfügbare Punkte kann kein neuer Tipp platziert werden.
+Zum Testen zuerst BRAINS spielen. Die internen Turnierpunkte (1000 je Sieg,
+300 je richtigem Tipp) fließen nicht zusätzlich in die globale Wertung ein.
+Normale Doot-Sessions behalten ihre bisherige Platzierungswertung. Details zu
+Korrekturen und bestehenden Spielständen stehen in `birthday-board-editor.md`.
 
 ## Adapter und Zustände
 

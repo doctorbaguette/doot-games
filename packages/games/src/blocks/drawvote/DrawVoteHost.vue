@@ -6,45 +6,46 @@
  */
 import type { RoundState } from '@doot-games/engine'
 import { injectDootRoom } from '@doot-games/engine/vue'
-import { DrawThumb } from '@doot-games/ui'
+import { BirthdayPlayerIdentity, DrawThumb } from '@doot-games/ui'
 import type { DrawValue } from '@doot-games/ui'
 import { computed, ref } from 'vue'
 import type { DrawVoteContent, DrawVoteInput, DrawVoteRevealSummary } from './block'
 
 const props = defineProps<{
   content: DrawVoteContent
-  inputs: Map<string, DrawVoteInput>
+  inputs?: Map<string, DrawVoteInput>
   state: RoundState
-  answer?: unknown
+  presentation?: boolean
+  reveal?: DrawVoteRevealSummary
 }>()
 
 const room = injectDootRoom()
 const revealed = computed(() => props.state === 'reveal')
-const showLive = ref(props.content.hideUntilReveal === false)
+const showLive = ref(!props.presentation && props.content.hideUntilReveal === false)
 const showDistribution = computed(() => revealed.value || showLive.value)
 const votesIn = computed(() => {
   let n = 0
-  for (const v of props.inputs.values()) if (v?.choice) n++
+  for (const v of props.inputs?.values() ?? []) if (v?.choice) n++
   return n
 })
 
 const authors = computed(
   () =>
-    (room.answerKeyFor(room.round.value.index) as { authors?: Record<string, string> } | undefined)
-      ?.authors ?? {},
+    (!props.presentation && (room.answerKeyFor(room.round.value.index) as { authors?: Record<string, string> } | undefined))
+      || {},
 )
 const liveCounts = computed(() => {
   const counts = new Map<string, number>(props.content.options.map((o) => [o.id, 0]))
-  for (const [pid, v] of props.inputs) {
+  for (const [pid, v] of props.inputs ?? []) {
     if (!v?.choice || !counts.has(v.choice)) continue
-    if (authors.value[v.choice] === pid) continue
+    if (authors.value.authors?.[v.choice] === pid) continue
     counts.set(v.choice, (counts.get(v.choice) ?? 0) + 1)
   }
   return counts
 })
 
 const summary = computed(
-  () => room.roundRevealFor(room.round.value.index) as DrawVoteRevealSummary | undefined,
+  () => props.presentation ? props.reveal : room.roundRevealFor(room.round.value.index) as DrawVoteRevealSummary | undefined,
 )
 
 interface Cell {
@@ -52,12 +53,13 @@ interface Cell {
   drawing: DrawValue
   votes: number
   author?: string
+  authorId?: string
   winner: boolean
 }
 const cells = computed<Cell[]>(() => {
   if (revealed.value && summary.value) {
-    const win = summary.value.winnerId
-    return summary.value.tallies.map((t) => ({ ...t, winner: t.id === win }))
+    const top = summary.value.tallies[0]?.votes ?? 0
+    return summary.value.tallies.map((t) => ({ ...t, winner: top > 0 && t.votes === top }))
   }
   return props.content.options.map((o) => ({
     id: o.id,
@@ -81,10 +83,10 @@ const tileMin = computed(() => {
 <template>
   <div class="dv-host">
     <p v-if="cells.length < 2" class="degenerate">
-      Not enough drawings to vote on this round. Skip ahead.
+      {{ presentation ? 'Zu wenige Zeichnungen für die Abstimmung.' : 'Not enough drawings to vote on this round. Skip ahead.' }}
     </p>
     <template v-else>
-      <div v-if="!revealed" class="head">
+      <div v-if="!revealed && !presentation" class="head">
         <span class="votes-in">{{ votesIn }} vote{{ votesIn === 1 ? '' : 's' }} in</span>
         <button type="button" class="peek" :aria-pressed="showLive" @click="showLive = !showLive">
           {{ showLive ? 'Hide votes' : 'Peek at votes' }}
@@ -95,7 +97,7 @@ const tileMin = computed(() => {
           <DrawThumb :value="c.drawing" :aspect="content.aspect" />
           <figcaption class="cap">
             <span v-if="revealed && c.winner" class="badge-win">WINNER</span>
-            <span v-if="revealed && c.author" class="author">{{ c.author }}</span>
+            <BirthdayPlayerIdentity v-if="revealed && c.author" class="author" :name="c.author" :id="c.authorId" :size="c.winner ? 'medium' : 'small'" />
             <span v-if="showDistribution" class="votes mono">{{ c.votes }} vote{{ c.votes === 1 ? '' : 's' }}</span>
           </figcaption>
         </figure>

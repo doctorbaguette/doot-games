@@ -4,11 +4,12 @@
  * games and decks. Nothing about a live session is stored here, only the durable
  * lineup. Mirrors decks-repo.
  */
-import { boardDefinitionSchema, z, type BoardDefinition } from '@doot-games/sdk'
+import { boardCells, boardDefinitionSchema, z, type BoardDefinition } from '@doot-games/sdk'
 import { isKnownPlugin } from '@doot-games/games/catalog'
 import { and, desc, eq, isNull } from 'drizzle-orm'
 import { type Visibility, playlists, useDb } from './db'
 import { authorsFor } from './users'
+import { boardMediaUrls } from './media-repo'
 
 export const playlistInputSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -32,6 +33,7 @@ export interface SavedPlaylist {
   description: string | null
   games: string[]
   board: BoardDefinition | null
+  mediaUrls: Record<string, string>
   visibility: Visibility
   remixable: boolean
   createdAt: number
@@ -65,11 +67,12 @@ function gamesFrom(json: string): string[] {
   }
 }
 
-export async function createPlaylist(input: PlaylistInput, ownerId: string): Promise<{ id: string }> {
+export async function createPlaylist(input: PlaylistInput, ownerId: string, fixedId?: string): Promise<{ id: string }> {
+  if (input.board) await boardMediaUrls(input.board, ownerId)
   const db = await useDb()
   const now = Date.now()
-  const id = newId()
-  await db.insert(playlists).values({
+  const id = fixedId ?? newId()
+  const insert = db.insert(playlists).values({
     id,
     ownerId,
     name: input.name,
@@ -81,12 +84,18 @@ export async function createPlaylist(input: PlaylistInput, ownerId: string): Pro
     createdAt: now,
     updatedAt: now,
   })
+  if (fixedId) await insert.onConflictDoNothing()
+  else await insert
   return { id }
 }
 
 /** Full update, owner only. Omitted metadata is left as-is; an explicit empty value
  *  clears it (matches updateDeck). Returns false if no such playlist is owned. */
 export async function updatePlaylist(id: string, ownerId: string, input: PlaylistInput): Promise<boolean> {
+  const db = await useDb()
+  const owned = await db.select({ id: playlists.id }).from(playlists).where(and(eq(playlists.id, id), eq(playlists.ownerId, ownerId))).limit(1)
+  if (!owned.length) return false
+  if (input.board) await boardMediaUrls(input.board, ownerId)
   const set: Record<string, unknown> = {
     name: input.name,
     games: JSON.stringify(input.games),
@@ -97,7 +106,6 @@ export async function updatePlaylist(id: string, ownerId: string, input: Playlis
   if (input.remixable !== undefined) set.remixable = input.remixable
   if (input.description !== undefined) set.description = input.description.length ? input.description : null
   if (input.board) { set.visibility = 'private'; set.remixable = false }
-  const db = await useDb()
   const res = await db.update(playlists).set(set).where(and(eq(playlists.id, id), eq(playlists.ownerId, ownerId)))
   return (res.rowsAffected ?? 0) > 0
 }
@@ -114,7 +122,7 @@ export async function deletePlaylist(id: string, ownerId: string): Promise<boole
  * its owner; `unlisted`/`public` are open to anyone with the link (so a host can run
  * an unlisted lineup without logging in). A hidden one reads as not-found.
  */
-export async function getPlaylist(id: string, requesterId: string | null): Promise<SavedPlaylist | null> {
+export async function getPlaylist(id: string, requesterId: string | null, includeMedia = true): Promise<SavedPlaylist | null> {
   const db = await useDb()
   const row = (await db.select().from(playlists).where(eq(playlists.id, id)).limit(1))[0]
   if (!row) return null
@@ -122,13 +130,15 @@ export async function getPlaylist(id: string, requesterId: string | null): Promi
   // Never expose private board targets through an old/unlisted playlist row.
   if (row.boardConfig && (!row.ownerId || row.ownerId !== requesterId)) return null
   if (visibility === 'private' && (!row.ownerId || row.ownerId !== requesterId)) return null
+  const board = row.boardConfig ? boardDefinitionSchema.parse(JSON.parse(row.boardConfig)) : null
   return {
     id: row.id,
     ownerId: row.ownerId,
     name: row.name,
     description: row.description,
     games: gamesFrom(row.games),
-    board: row.boardConfig ? boardDefinitionSchema.parse(JSON.parse(row.boardConfig)) : null,
+    board,
+    mediaUrls: includeMedia && board && row.ownerId ? await boardMediaUrls(board, row.ownerId, true) : {},
     visibility,
     remixable: row.remixable,
     createdAt: row.createdAt,
@@ -173,7 +183,7 @@ async function toSummaries(rows: SummaryRow[]): Promise<SavedPlaylistSummary[]> 
       name: r.name,
       description: r.description,
       games,
-      gameCount: board ? board.categories.reduce((n, c) => n + c.cells.length, 0) : games.length,
+      gameCount: board ? boardCells(board).length : games.length,
       kind: r.boardConfig ? 'board' : 'linear',
       visibility: r.visibility as Visibility,
       remixable: r.remixable,

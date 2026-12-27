@@ -1,0 +1,449 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T22:10:55.245Z",
+  "title": "Design System: Birthday Gameshow",
+  "extensions": {
+    "colorMeta": {
+      "lab-aubergine": {
+        "role": "neutral",
+        "displayName": "Labor-Aubergine",
+        "canonical": "#20192d",
+        "tonalRamp": [
+          "oklch(15% 0.007 299.5)",
+          "oklch(25% 0.016 299.5)",
+          "oklch(36% 0.024 299.5)",
+          "oklch(47% 0.033 299.5)",
+          "oklch(59% 0.039 299.5)",
+          "oklch(71% 0.032 299.5)",
+          "oklch(84% 0.018 299.5)",
+          "oklch(95% 0.005 299.5)"
+        ]
+      },
+      "lab-ivory": {
+        "role": "neutral",
+        "displayName": "Labor-Elfenbein",
+        "canonical": "#f9f4e3",
+        "tonalRamp": [
+          "oklch(15% 0.004 93.3)",
+          "oklch(25% 0.009 93.3)",
+          "oklch(36% 0.015 93.3)",
+          "oklch(47% 0.020 93.3)",
+          "oklch(59% 0.023 93.3)",
+          "oklch(71% 0.019 93.3)",
+          "oklch(84% 0.011 93.3)",
+          "oklch(95% 0.003 93.3)"
+        ]
+      },
+      "lab-gold": {
+        "role": "neutral",
+        "displayName": "Labor-Gold",
+        "canonical": "#ffdf71",
+        "tonalRamp": [
+          "oklch(15% 0.024 93.4)",
+          "oklch(25% 0.054 93.4)",
+          "oklch(36% 0.084 93.4)",
+          "oklch(47% 0.114 93.4)",
+          "oklch(59% 0.134 93.4)",
+          "oklch(71% 0.111 93.4)",
+          "oklch(84% 0.062 93.4)",
+          "oklch(95% 0.019 93.4)"
+        ]
+      },
+      "wordart-cobalt": {
+        "role": "primary",
+        "displayName": "Folienkobalt",
+        "canonical": "#24238e",
+        "tonalRamp": [
+          "oklch(15% 0.030 273.4)",
+          "oklch(25% 0.068 273.4)",
+          "oklch(36% 0.107 273.4)",
+          "oklch(47% 0.144 273.4)",
+          "oklch(59% 0.169 273.4)",
+          "oklch(71% 0.140 273.4)",
+          "oklch(84% 0.078 273.4)",
+          "oklch(95% 0.024 273.4)"
+        ]
+      },
+      "wordart-yellow": {
+        "role": "primary",
+        "displayName": "Foliengelb",
+        "canonical": "#ffdf51",
+        "tonalRamp": [
+          "oklch(15% 0.029 96.3)",
+          "oklch(25% 0.064 96.3)",
+          "oklch(36% 0.100 96.3)",
+          "oklch(47% 0.135 96.3)",
+          "oklch(59% 0.159 96.3)",
+          "oklch(71% 0.132 96.3)",
+          "oklch(84% 0.073 96.3)",
+          "oklch(95% 0.022 96.3)"
+        ]
+      },
+      "wordart-cream": {
+        "role": "primary",
+        "displayName": "Foliencreme",
+        "canonical": "#fff2c7",
+        "tonalRamp": [
+          "oklch(15% 0.010 93.2)",
+          "oklch(25% 0.023 93.2)",
+          "oklch(36% 0.036 93.2)",
+          "oklch(47% 0.049 93.2)",
+          "oklch(59% 0.057 93.2)",
+          "oklch(71% 0.048 93.2)",
+          "oklch(84% 0.026 93.2)",
+          "oklch(95% 0.008 93.2)"
+        ]
+      },
+      "wordart-purple": {
+        "role": "primary",
+        "displayName": "Folienviolett",
+        "canonical": "#301853",
+        "tonalRamp": [
+          "oklch(15% 0.018 298.1)",
+          "oklch(25% 0.041 298.1)",
+          "oklch(36% 0.064 298.1)",
+          "oklch(47% 0.087 298.1)",
+          "oklch(59% 0.102 298.1)",
+          "oklch(71% 0.085 298.1)",
+          "oklch(84% 0.047 298.1)",
+          "oklch(95% 0.014 298.1)"
+        ]
+      },
+      "retro-silver": {
+        "role": "primary",
+        "displayName": "Desktopsilber",
+        "canonical": "#d5dde5",
+        "tonalRamp": [
+          "oklch(15% 0.003 248.0)",
+          "oklch(25% 0.006 248.0)",
+          "oklch(36% 0.009 248.0)",
+          "oklch(47% 0.012 248.0)",
+          "oklch(59% 0.014 248.0)",
+          "oklch(71% 0.012 248.0)",
+          "oklch(84% 0.006 248.0)",
+          "oklch(95% 0.002 248.0)"
+        ]
+      },
+      "retro-blue": {
+        "role": "primary",
+        "displayName": "Titelleistenblau",
+        "canonical": "#234369",
+        "tonalRamp": [
+          "oklch(15% 0.014 253.9)",
+          "oklch(25% 0.030 253.9)",
+          "oklch(36% 0.048 253.9)",
+          "oklch(47% 0.064 253.9)",
+          "oklch(59% 0.076 253.9)",
+          "oklch(71% 0.063 253.9)",
+          "oklch(84% 0.035 253.9)",
+          "oklch(95% 0.011 253.9)"
+        ]
+      },
+      "retro-lime": {
+        "role": "primary",
+        "displayName": "Kartuschenlimette",
+        "canonical": "#cee67b",
+        "tonalRamp": [
+          "oklch(15% 0.024 119.7)",
+          "oklch(25% 0.054 119.7)",
+          "oklch(36% 0.085 119.7)",
+          "oklch(47% 0.115 119.7)",
+          "oklch(59% 0.136 119.7)",
+          "oklch(71% 0.113 119.7)",
+          "oklch(84% 0.062 119.7)",
+          "oklch(95% 0.019 119.7)"
+        ]
+      },
+      "retro-lime-ink": {
+        "role": "primary",
+        "displayName": "Limettentinte",
+        "canonical": "#182d1d",
+        "tonalRamp": [
+          "oklch(15% 0.007 150.6)",
+          "oklch(25% 0.016 150.6)",
+          "oklch(36% 0.025 150.6)",
+          "oklch(47% 0.034 150.6)",
+          "oklch(59% 0.040 150.6)",
+          "oklch(71% 0.033 150.6)",
+          "oklch(84% 0.018 150.6)",
+          "oklch(95% 0.006 150.6)"
+        ]
+      },
+      "retro-navy": {
+        "role": "primary",
+        "displayName": "Desktopmarine",
+        "canonical": "#17263f",
+        "tonalRamp": [
+          "oklch(15% 0.009 260.2)",
+          "oklch(25% 0.020 260.2)",
+          "oklch(36% 0.032 260.2)",
+          "oklch(47% 0.044 260.2)",
+          "oklch(59% 0.051 260.2)",
+          "oklch(71% 0.043 260.2)",
+          "oklch(84% 0.024 260.2)",
+          "oklch(95% 0.007 260.2)"
+        ]
+      },
+      "show-plum": {
+        "role": "primary",
+        "displayName": "Bühnenpflaume",
+        "canonical": "#310f42",
+        "tonalRamp": [
+          "oklch(15% 0.017 312.1)",
+          "oklch(25% 0.038 312.1)",
+          "oklch(36% 0.060 312.1)",
+          "oklch(47% 0.081 312.1)",
+          "oklch(59% 0.095 312.1)",
+          "oklch(71% 0.079 312.1)",
+          "oklch(84% 0.044 312.1)",
+          "oklch(95% 0.013 312.1)"
+        ]
+      },
+      "show-berry": {
+        "role": "primary",
+        "displayName": "Spielfeldbeere",
+        "canonical": "#6a2566",
+        "tonalRamp": [
+          "oklch(15% 0.023 330.1)",
+          "oklch(25% 0.052 330.1)",
+          "oklch(36% 0.081 330.1)",
+          "oklch(47% 0.110 330.1)",
+          "oklch(59% 0.129 330.1)",
+          "oklch(71% 0.107 330.1)",
+          "oklch(84% 0.059 330.1)",
+          "oklch(95% 0.018 330.1)"
+        ]
+      },
+      "show-gold": {
+        "role": "primary",
+        "displayName": "Showgold",
+        "canonical": "#ffd065",
+        "tonalRamp": [
+          "oklch(15% 0.024 85.6)",
+          "oklch(25% 0.054 85.6)",
+          "oklch(36% 0.085 85.6)",
+          "oklch(47% 0.115 85.6)",
+          "oklch(59% 0.135 85.6)",
+          "oklch(71% 0.112 85.6)",
+          "oklch(84% 0.062 85.6)",
+          "oklch(95% 0.019 85.6)"
+        ]
+      },
+      "show-ink": {
+        "role": "primary",
+        "displayName": "Pflaumentinte",
+        "canonical": "#3a103b",
+        "tonalRamp": [
+          "oklch(15% 0.016 326.8)",
+          "oklch(25% 0.036 326.8)",
+          "oklch(36% 0.057 326.8)",
+          "oklch(47% 0.077 326.8)",
+          "oklch(59% 0.090 326.8)",
+          "oklch(71% 0.075 326.8)",
+          "oklch(84% 0.042 326.8)",
+          "oklch(95% 0.013 326.8)"
+        ]
+      },
+      "show-cream": {
+        "role": "primary",
+        "displayName": "Bühnencreme",
+        "canonical": "#fff3dc",
+        "tonalRamp": [
+          "oklch(15% 0.006 83.7)",
+          "oklch(25% 0.013 83.7)",
+          "oklch(36% 0.021 83.7)",
+          "oklch(47% 0.028 83.7)",
+          "oklch(59% 0.033 83.7)",
+          "oklch(71% 0.027 83.7)",
+          "oklch(84% 0.015 83.7)",
+          "oklch(95% 0.005 83.7)"
+        ]
+      },
+      "correct-lime": {
+        "role": "secondary",
+        "displayName": "Auflösungslimette",
+        "canonical": "#dcf7ab",
+        "tonalRamp": [
+          "oklch(15% 0.018 124.2)",
+          "oklch(25% 0.041 124.2)",
+          "oklch(36% 0.064 124.2)",
+          "oklch(47% 0.087 124.2)",
+          "oklch(59% 0.102 124.2)",
+          "oklch(71% 0.085 124.2)",
+          "oklch(84% 0.047 124.2)",
+          "oklch(95% 0.014 124.2)"
+        ]
+      },
+      "correct-ink": {
+        "role": "secondary",
+        "displayName": "Auflösungstinte",
+        "canonical": "#142810",
+        "tonalRamp": [
+          "oklch(15% 0.009 140.3)",
+          "oklch(25% 0.020 140.3)",
+          "oklch(36% 0.032 140.3)",
+          "oklch(47% 0.043 140.3)",
+          "oklch(59% 0.050 140.3)",
+          "oklch(71% 0.042 140.3)",
+          "oklch(84% 0.023 140.3)",
+          "oklch(95% 0.007 140.3)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display-wordart": {
+        "displayName": "WordArt-Titel",
+        "purpose": "Bühnenüberschrift in A, mit schräger Extrusion."
+      },
+      "display-retro": {
+        "displayName": "Retro-PC-Titel",
+        "purpose": "Bühnenüberschrift in der blauen Titelleiste von B."
+      },
+      "display-show": {
+        "displayName": "Fernsehshow-Titel",
+        "purpose": "Bühnenüberschrift mit harter Schriftstaffelung in C."
+      },
+      "question": {
+        "displayName": "Quizfrage",
+        "purpose": "Frage im BRAINS-Panel, auf höchstens 27ch gegliedert."
+      },
+      "field": {
+        "displayName": "Spielfeldtitel",
+        "purpose": "Spieltitel im vierspaltigen Raster."
+      },
+      "answer": {
+        "displayName": "Quizantwort",
+        "purpose": "Antworttext neben der Buchstabenmarke."
+      },
+      "room-code": {
+        "displayName": "Raumcode",
+        "purpose": "Beitrittscode unmittelbar beim QR-Code."
+      },
+      "body": {
+        "displayName": "Begleittext",
+        "purpose": "Zusätzliche Hinweise innerhalb der Szene."
+      },
+      "control": {
+        "displayName": "Bedienbeschriftung",
+        "purpose": "Aktionen im Lab."
+      },
+      "field-status": {
+        "displayName": "Feld- und Antwortstatus",
+        "purpose": "Zustände wie „Gespielt“, „Ausgewählt“ und „Richtig“."
+      }
+    },
+    "shadows": [
+      {
+        "name": "wordart-field-edge",
+        "value": "inset 0 -5px 0 #77388c40",
+        "purpose": "Untere Spielfeldkante in A."
+      },
+      {
+        "name": "retro-cartridge-bevel",
+        "value": "inset 2px 2px #fff9, inset -2px -2px #506f9944",
+        "purpose": "Prägung an Spielfeldern und Antworten in B."
+      }
+    ],
+    "motion": [
+      {
+        "name": "quiz-reveal-duration",
+        "value": "340ms",
+        "purpose": "Dauer des horizontalen Anschnitts der Auflösung. Bei reduzierter Bewegung entfällt der Anschnitt."
+      },
+      {
+        "name": "quiz-reveal-ease",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Die Erklärung fährt zügig ein und kommt sanft zur Ruhe."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "lab-narrow-max",
+        "value": "780px"
+      },
+      {
+        "name": "fighter-grid-wide-min",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Vergleichsleiste",
+      "kind": "nav",
+      "refersTo": "compare-link-current",
+      "description": "Aktive Gestaltung innerhalb der Lab-Vorschau.",
+      "html": "<nav class=\"ds-compare\" aria-label=\"Designvarianten\"><a href=\"?v=a\">A WordArt</a><a href=\"?v=b\" aria-current=\"true\">B Retro-PC</a><a href=\"?v=c\">C Fernsehshow</a></nav>",
+      "css": ".ds-compare{display:flex;flex-wrap:wrap;gap:4px;padding:8px;color:#f9f4e3;background:#20192d;font:600 14px/1.1 Tahoma,Verdana,sans-serif}.ds-compare a{box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;padding:5px 10px;border:1px solid transparent;color:inherit;text-decoration:none}.ds-compare a:hover,.ds-compare a:active{background:#3c324d}.ds-compare a[aria-current]{background:#ffdf71;border-color:#ffdf71;color:#20192d}.ds-compare a:focus-visible{outline:3px solid #ffdf71;outline-offset:3px}"
+    },
+    {
+      "name": "Primäre Aktion",
+      "kind": "button",
+      "refersTo": "action",
+      "description": "Die Hauptaktion verwendet die jeweilige Auswahlfarbe, hier in B.",
+      "html": "<button class=\"ds-action\" type=\"button\">Antwort abgeben</button>",
+      "css": ".ds-action{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 12px;border:2px solid #182d1d;background:#cee67b;color:#182d1d;font:750 .9rem/1.2 Tahoma,Verdana,sans-serif;cursor:pointer}.ds-action:is(:hover,:active):not(:disabled){box-shadow:inset 0 -3px 0 color-mix(in srgb,#182d1d 35%,transparent)}.ds-action:focus-visible{outline:3px solid #1935a4;outline-offset:3px}.ds-action:disabled{background:#edf2f7;border:2px dashed #647f9b;color:#17263f;cursor:default}"
+    },
+    {
+      "name": "Sekundäre Aktion",
+      "kind": "button",
+      "refersTo": "action",
+      "description": "Phasenbefehle der Lab-Vorschau nehmen die Panel-Farben auf, hier in B.",
+      "html": "<button class=\"ds-secondary\" type=\"button\">Countdown starten</button>",
+      "css": ".ds-secondary{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 12px;border:2px solid #647f9b;background:#edf2f7;color:#17263f;font:750 .9rem/1.2 Tahoma,Verdana,sans-serif;cursor:pointer}.ds-secondary:is(:hover,:active):not(:disabled){box-shadow:inset 0 -3px 0 color-mix(in srgb,#182d1d 35%,transparent)}.ds-secondary:focus-visible{outline:3px solid #1935a4;outline-offset:3px}.ds-secondary:disabled{border-style:dashed;cursor:default}"
+    },
+    {
+      "name": "Charakterauswahl",
+      "kind": "button",
+      "refersTo": "fighter-tile",
+      "description": "Haken und Innenrahmen markieren die Vorwahl. Der belegte Charakter trägt einen Namen.",
+      "html": "<div class=\"ds-fighters\"><button class=\"ds-fighter\" type=\"button\" aria-label=\"Pilot\" aria-pressed=\"true\"><span class=\"ds-fighter-initials\" aria-hidden=\"true\">P</span><span class=\"ds-fighter-mark\" aria-hidden=\"true\"></span></button><button class=\"ds-fighter\" type=\"button\" aria-label=\"Synth, vergeben an Lea\" disabled><span class=\"ds-fighter-initials\" aria-hidden=\"true\">S</span><small class=\"ds-fighter-owner\">Lea</small></button></div>",
+      "css": ".ds-fighters{display:flex;gap:8px}.ds-fighter{position:relative;display:grid;place-items:center;box-sizing:border-box;width:72px;min-height:44px;aspect-ratio:1;padding:0;overflow:hidden;border:1px solid #5d2290;border-radius:2px;background:#fff2c7;color:#301853;cursor:pointer}.ds-fighter-initials{font:800 2rem/1 \"Barlow Condensed\",sans-serif}.ds-fighter:is(:hover,:active,[aria-pressed=true]):not(:disabled){border-color:#ffdf51}.ds-fighter[aria-pressed=true]::after{position:absolute;inset:0;border:3px solid #ffdf51;content:\"\";pointer-events:none}.ds-fighter:focus-visible{z-index:1;outline:3px solid #fff0a0;outline-offset:1px}.ds-fighter:disabled{cursor:default}.ds-fighter:disabled .ds-fighter-initials{opacity:.64;filter:grayscale(.8)}.ds-fighter-owner{position:absolute;inset:auto 0 0;padding:3px 4px;background:#111827;color:#fff;font:750 .8rem/1.2 Tahoma,Verdana,sans-serif}.ds-fighter-mark{position:absolute;top:5px;right:5px;display:grid;place-items:center;width:22px;height:22px;background:#ffdf51;color:#18121b}.ds-fighter-mark::before{width:6px;height:10px;border:solid currentColor;border-width:0 2px 2px 0;content:\"\";transform:translateY(-1px) rotate(45deg)}"
+    },
+    {
+      "name": "Spielfeld",
+      "kind": "button",
+      "refersTo": "board-field",
+      "description": "Die Board-Kachel zeigt Auswahl und gespielte Felder, hier in C.",
+      "html": "<div class=\"ds-fields\"><button class=\"ds-field\" type=\"button\" aria-pressed=\"true\">Gehirn auf Sendung<small>Ausgewählt</small></button><button class=\"ds-field ds-field-done\" type=\"button\" disabled>Kartoffel oder Kunst?<small>Gespielt</small></button></div>",
+      "css": ".ds-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.ds-field{display:grid;place-content:center;gap:5px;min-height:clamp(85px,12.4vh,146px);padding:12px 10px;border:2px solid #e49759;background:#6a2566;color:#fff3dc;font:800 clamp(1.05rem,2.1vw,2.5rem)/.96 \"Barlow Condensed\",sans-serif;letter-spacing:.005em;overflow-wrap:anywhere;text-transform:uppercase;cursor:pointer}.ds-field:is(:hover,:active):not(:disabled){border-color:#ffd065}.ds-field[aria-pressed=true]{background:#ffd065;border-color:#3a103b;color:#3a103b}.ds-field:focus-visible{outline:3px solid #fff2ac;outline-offset:3px}.ds-field small{font:700 clamp(.62rem,1vw,.94rem)/1.2 Tahoma,Verdana,sans-serif;letter-spacing:.01em;text-transform:none}.ds-field-done{background:#41233f;border-color:#ba917b;color:#fae3d2;cursor:default}.ds-field-done small{text-decoration:underline double;text-underline-offset:2px}"
+    },
+    {
+      "name": "Quizantwort",
+      "kind": "button",
+      "refersTo": "answer",
+      "description": "Antwortbuchstabe und Text bleiben beim Auswählen und Auflösen sichtbar, hier in C.",
+      "html": "<div class=\"ds-answers\"><button class=\"ds-answer\" type=\"button\" aria-pressed=\"false\"><span aria-hidden=\"true\">A</span><strong>Sechs</strong></button><button class=\"ds-answer ds-answer-correct\" type=\"button\" disabled><span aria-hidden=\"true\">B</span><strong>Sieben</strong><small>Richtig</small></button></div>",
+      "css": ".ds-answers{display:grid;gap:8px}.ds-answer{display:flex;align-items:center;gap:9px;min-width:0;min-height:clamp(56px,8vh,84px);padding:6px 12px;border:2px solid #e49759;background:#6a2566;color:#fff3dc;font:800 clamp(1.35rem,2.7vw,2.7rem)/1 \"Barlow Condensed\",sans-serif;text-align:left;cursor:pointer}.ds-answer>span{display:grid;place-items:center;flex:none;width:1.55em;height:1.55em;background:#fce0a7;color:#3a103b}.ds-answer:is(:hover,:active):not(:disabled){border-color:#ffd065}.ds-answer[aria-pressed=true]{background:#ffd065;border-color:#3a103b;color:#3a103b}.ds-answer:focus-visible{outline:3px solid #fff2ac;outline-offset:3px}.ds-answer:disabled{cursor:default}.ds-answer-correct{background:#dcf7ab;border-color:#345220;color:#142810}.ds-answer small{margin-left:auto;font:700 clamp(.62rem,1vw,.94rem)/1.2 Tahoma,Verdana,sans-serif}"
+    },
+    {
+      "name": "Raumcode",
+      "kind": "card",
+      "refersTo": "room-code",
+      "description": "Der Code steht zusammen mit dem QR-Beitritt, hier auf dem Lobby-Panel in B.",
+      "html": "<div class=\"ds-join\"><span>Raumcode</span><strong>TORT</strong></div>",
+      "css": ".ds-join{display:grid;place-items:center;gap:8px;padding:12px;border:2px solid #647f9b;background:#edf2f7;color:#17263f;font:500 1rem/1.35 Verdana,Geneva,sans-serif}.ds-join strong{font:400 clamp(2.1rem,6.5vw,4.4rem)/1 \"Archivo Black\",sans-serif;letter-spacing:.07em}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Geburtstag auf Sendung",
+    "overview": "Unter dem Arbeitstitel **PowerPoint Core** inszeniert die Birthday Gameshow die Spiele einer größeren privaten Feier wie eine Show aus den frühen 2000ern. Auf dem Beamer müssen Einstieg, Spielstand und nächster Schritt aus dem Raum lesbar sein. Porträts geben den Mitspielenden eine wiedererkennbare Identität von der Lobby bis zur Auflösung.\n\nIm Design-Lab stehen drei spielbare Entwürfe zur Auswahl. A nutzt PowerPoint-2003-Folien mit schräger WordArt und großem Porträt. B greift mit blauer Titelleiste, silberner Statusspalte und geprägten Spielfeldern die Ästhetik von Windows-XP-Spielen auf. C inszeniert das Board als trashige Fernsehshow mit symmetrischer Bühne, goldenen Kanten und einer Moderationsleiste unter dem Spiel. Die Auswahl der endgültigen Richtung steht aus. Die Gestaltung gilt für die Birthday Gameshow und ihr Design-Lab.",
+    "keyCharacteristics": [
+      "Bühnenüberschriften, Spielinhalte und Zustände haben klar unterscheidbare Größen.",
+      "Namen und Porträts bleiben über die Szenen hinweg wiedererkennbar.",
+      "Auf dem Handy stehen Auswahl und Bestätigung im Vordergrund. Auf dem Beamer führen Frage, Spielfeld oder Auflösung den Blick. Der Host steuert das Tempo.",
+      "Alle drei Entwürfe zeigen dieselben Beispieldaten. Der Stilwechsel erhält Charakterzuordnung, Board-Auswahl und Quizstand."
+    ],
+    "rules": [],
+    "dos": [
+      "Do Zustände mit Worten und einem sichtbaren Merkmal kennzeichnen, etwa „Gespielt“ mit doppelter Unterstreichung oder die Charaktervorwahl mit einem Haken.",
+      "Do auf dem Beamer zuerst Raumcode, Spielfeld, Frage oder Auflösung lesbar machen. Auf dem Handy Bedienelemente mit mindestens 44px Höhe und einen sichtbaren 3px-Tastaturfokus beibehalten.",
+      "Do zwischen Charakterauswahl, Board und Quiz dieselben Spielernamen und Porträts verwenden. Bei reduzierter Bewegung die Auflösung direkt anzeigen."
+    ],
+    "donts": [
+      "Don't die im Lab gezeigten Farbwerte oder Ornamente eines Entwurfs vor der Auswahl auf andere Birthday-Ansichten übertragen.",
+      "Don't den Effekt der Bühnenüberschrift auf Fragen, Antworten oder Statuswörter ausdehnen.",
+      "Don't Host-Befehle auf der Beameransicht platzieren oder den Spielfluss von einem dekorativen Übergang abhängig machen."
+    ]
+  }
+}

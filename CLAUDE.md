@@ -10,6 +10,13 @@ Doot is a self-hostable platform for live, collaborative party games. One host p
 
 Status: built and deployed (live at https://doot.games). All five packages (`engine`, `sdk`, `themes`, `ui`, `games`) and the `apps/web` Nuxt shell exist and ship; the original `votebox (1).html` prototype is the single-file game this platform generalizes. Phase two (external-plugin sandbox, publishing) and richer scale/polish remain. Keep this file in sync as the code moves.
 
+## Birthday Gameshow design
+
+- Read [the Birthday Gameshow design system](apps/web/DESIGN.md) and [product context](apps/web/PRODUCT.md) before changing a Birthday screen or designing a Birthday game. The projector prioritizes readability across a large room, the phone prioritizes the current action, and the control room prioritizes status and pacing.
+- Use `/dev/design-lab` to compare the three PowerPoint Core directions with identical synthetic data. Apply a candidate to live Birthday screens after the user selects it. Scope Birthday presentation styles to Birthday routes and components.
+- Preserve the 4×4 board's named fields, played and selected states, and next picker. Keep character names accessible in the picker and show player names on claimed portraits. Show state in words or shapes as well as color.
+- Reuse existing room authority, score calculation, avatar claims and saved content. Verify design changes with the Impeccable skill at 1920 × 1080 and 390 px.
+
 ## Architecture invariants, do not violate these
 
 1. **Two kinds of state, kept strictly apart.**

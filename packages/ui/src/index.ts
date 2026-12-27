@@ -38,6 +38,9 @@ export { default as StandingsPeek } from './components/StandingsPeek.vue'
 export { default as AudioClip } from './components/AudioClip.vue'
 export { default as SpectrumDial } from './components/SpectrumDial.vue'
 export { default as Avatar } from './components/Avatar.vue'
+export { default as BirthdayPortrait } from './components/BirthdayPortrait.vue'
+export { default as BirthdayPlayerIdentity } from './components/BirthdayPlayerIdentity.vue'
+export { BIRTHDAY_IDENTITIES, type BirthdayPortraitData } from './birthdayIdentity'
 export { default as GameCover } from './components/GameCover.vue'
 export { default as MediaFrame } from './components/MediaFrame.vue'
 export { default as GameTypeIcon } from './components/GameTypeIcon.vue'
@@ -48,7 +51,7 @@ export { useFitScale } from './composables/useFitScale'
 
 // Image uploads (capability the app injects; ImageField falls back to URL)
 export { type ImageUploader, type ImageUploadContext, IMAGE_UPLOAD } from './upload'
-export { compressPhoto, PHOTO_BUDGET } from './photo'
+export { compressPhoto, prepareGalleryPhoto, PHOTO_BUDGET } from './photo'
 
 // Audio (client-only robot TTS + MC announcer for the rap-battle performance)
 export {

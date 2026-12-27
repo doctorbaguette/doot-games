@@ -90,11 +90,11 @@ export function getBlock(plugin: GamePlugin, kind: string): AnyBlock | undefined
 export function gameRounds(
   plugin: GamePlugin,
   config: GameComposition,
-): Array<{ timer: number | null }> {
+): Array<{ timer: number | null; restoreReveal?: boolean }> {
   return config.rounds.map((inst) => {
     const block = getBlock(plugin, inst.block)
     const timer = block?.timerOf ? block.timerOf(inst.content) : (block?.defaultTimer ?? null)
-    return { timer: timer ?? null }
+    return { timer: timer ?? null, ...(block?.scoreFromReveal ? { restoreReveal: true } : {}) }
   })
 }
 
@@ -153,6 +153,7 @@ export interface ScoreGameContext {
   inputsFor: (index: number) => Map<string, unknown>
   players: ScorePlayer[]
   answerKeys: Record<number, unknown>
+  revealFor?: (index: number) => unknown
   /** P4B: the audience's votes per round, supplied only when "the crowd's votes
    *  count" is on; the vote-tallying blocks fold them as a capped bloc. */
   audienceVotesFor?: (index: number) => Map<string, unknown>
@@ -332,6 +333,7 @@ export function scoreGame(
         rounds,
         inputsFor: ctx.inputsFor,
         answerFor: (i) => ctx.answerKeys[i],
+        revealFor: ctx.revealFor,
         players: ctx.players,
         audienceVotesFor: ctx.audienceVotesFor,
         groups: config.groups,
@@ -546,6 +548,7 @@ export function buildRevealSummary(
     if (!block?.revealSummary) return undefined
     const content = runtimeContentFor(index) ?? inst.content
     return block.revealSummary({
+      index,
       content,
       inputs: inputsFor(index),
       answer: answerFor(index),

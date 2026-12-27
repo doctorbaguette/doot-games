@@ -20,6 +20,7 @@ pnpm-debug.log*
 .env.*
 !.env.example
 .credentials/
+/private-assets/
 
 # local databases and their SQLite sidecars (never commit account/game data)
 *.sqlite

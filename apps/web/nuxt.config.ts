@@ -35,6 +35,15 @@ export default defineNuxtConfig({
     ],
   },
 
+  vite: {
+    server: {
+      fs: {
+        // Keep local show presets and databases out of Vite's file routes.
+        deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/private-assets/**', '**/.data/**'],
+      },
+    },
+  },
+
   css: ['@doot-games/themes/base.css', '@doot-games/ui/styles.css'],
 
   app: {

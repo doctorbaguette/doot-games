@@ -108,6 +108,8 @@ interface HostSession {
 export interface RoundTiming {
   /** Seconds before voting auto-locks, or null for no timer. */
   timer: number | null
+  /** A scored snapshot must be recovered if this round was already revealed. */
+  restoreReveal?: boolean
 }
 
 /** The durable-per-room game definition the host loads before starting. */
@@ -151,6 +153,12 @@ export interface LoadedGame {
     index: number,
     inputsFor: (i: number) => Map<string, RelayValue>,
   ) => RelayValue | undefined
+  /** A host-only reader for a protected round input. Undefined leaves the
+   * round on the default relay path. A reader returning undefined rejects a
+   * payload without replacing the last input accepted for that player. */
+  readInput?: (index: number, player: string) => ((value: RelayValue) => RelayValue | undefined) | undefined
+  /** Locally accepted protected inputs, which relay snapshots cannot replace. */
+  restoreInputs?: () => Array<[index: number, player: string, value: RelayValue]>
   /**
    * Hidden-role / per-player pattern: build SECRET per-player content for round
    * `index` from the current roster AND earlier rounds' inputs. Host-only, called
@@ -175,6 +183,8 @@ export interface LoadedGame {
    * derive/assign/fromShares round. Defaults to false (always reset to lobby).
    */
   resumable?: boolean
+  /** Optional host-local recovery check for a run with private derived state. */
+  canResumeAt?: (index: number) => boolean
 }
 
 export interface RoomRuntimeOptions {
@@ -688,6 +698,11 @@ export class RoomRuntime {
     // The freshly loaded config must actually contain this round (a guard against
     // a stale/mismatched retained pointer); else fall back to a clean lobby.
     if (index < 0 || index >= (this.game.rounds.length || 0)) return false
+    if (this.game.canResumeAt && !this.game.canResumeAt(index)) return false
+    if (this.game.meta.sessionRunId) {
+      const meta = await get(addr.meta(this.room)) as unknown as RoomMeta | undefined
+      if (meta?.sessionRunId !== this.game.meta.sessionRunId) return false
+    }
     if (phase === 'results') {
       const results = await get(addr.resultsSummary(this.room))
       if (results == null) return false
@@ -700,6 +715,13 @@ export class RoomRuntime {
     contents.forEach((content, i) => {
       if (content != null) this.runtimeContent.set(i, content)
     })
+    {
+      const revealedCount = index + (rstate === 'reveal' ? 1 : 0)
+      const required = this.game.rounds.slice(0, revealedCount).flatMap((round, i) => round.restoreReveal ? [i] : [])
+      const reveals = await Promise.all(required.map(i => get(addr.roundReveal(this.room, i))))
+      if (reveals.some(reveal => reveal == null)) return false
+      required.forEach((i, offset) => this.roundReveals.set(i, reveals[offset]!))
+    }
     this.state = {
       phase: phase as Phase,
       round: {
@@ -708,9 +730,11 @@ export class RoomRuntime {
         deadline: deadline == null ? null : Number(deadline),
       },
     }
-    // Restore the delegated driver (co-host/MC) if one is set. (Reveal summaries
-    // are not re-read: the host never reads its own roundReveals, players retain
-    // theirs, and probing absent ones would stall the connect.)
+    for (const [round, player, value] of this.game.restoreInputs?.() ?? []) {
+      if (round <= index) this.inputs.set(`${round}:${player}`, value)
+    }
+    this.inputsVersion++
+    // Restore the delegated driver (co-host/MC) if one is set.
     const driver = await get(addr.controlDriver(this.room))
     if (typeof driver === 'string' && driver.length) this.driverPid = driver
     return true
@@ -947,7 +971,15 @@ export class RoomRuntime {
         const parsed = parseInputAddress(a)
         if (!parsed) return
         const key = `${parsed.roundIndex}:${parsed.pid}`
-        if (v == null) this.inputs.delete(key)
+        const read = this.game?.readInput?.(parsed.roundIndex, parsed.pid)
+        if (read) {
+          const { index, state, deadline } = this.state.round
+          if (!this.ready || this.state.phase !== 'active' || index !== parsed.roundIndex
+            || state !== 'open' || (deadline !== null && this.now() >= deadline)) return
+          const input = read(v)
+          if (input === undefined) return
+          this.inputs.set(key, input)
+        } else if (v == null) this.inputs.delete(key)
         else this.inputs.set(key, v)
         this.inputsVersion++
         this.emit()
@@ -1293,7 +1325,14 @@ export class RoomRuntime {
    * else. Any role may publish.
    */
   publishExtra(key: string, value: RelayValue): void {
+    if (this.me.role === 'presentation') throw new Error('Presentation connections are read-only.')
     this.publishGuarded(addr.extra(this.room, key), value)
+  }
+
+  /** One-shot game request. Late subscribers never replay a previous action. */
+  emitExtra(key: string, value: RelayValue): void {
+    if (this.me.role === 'presentation') throw new Error('Presentation connections are read-only.')
+    this.relay.emit(addr.extra(this.room, key), value)
   }
 
   /**
@@ -1621,6 +1660,16 @@ export class RoomRuntime {
     this.publish(addr.roundDeadline(this.room), null)
     this.publish(addr.roundState(this.room), 'locked')
     this.transition({ type: 'lock' })
+  }
+
+  /** Return to the lobby without committing results, while retaining the roster. */
+  abort(): void {
+    this.assertHost()
+    this.state = { phase: 'lobby', round: { index: this.state.round.index, state: 'ready', deadline: null } }
+    this.publish(addr.roundDeadline(this.room), null)
+    this.publish(addr.roundState(this.room), 'ready')
+    this.publish(addr.phase(this.room), 'lobby')
+    this.emit()
   }
 
   reveal(): void {

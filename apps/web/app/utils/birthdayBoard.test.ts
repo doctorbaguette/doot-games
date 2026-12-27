@@ -25,7 +25,7 @@ describe('Birthday board prototype', () => {
       expect(() => finishBirthdayCell(state, `run-${index}`, {})).toThrow()
     }
     expect(state.completed.map(c => c.cellId)).toEqual(['versus', 'brains', 'draw'])
-    expect(birthdayLeaderboard(state)).toEqual([{ id: 'alice', name: 'Alice', points: 15 }])
+    expect(birthdayLeaderboard(state)).toEqual([{ id: 'alice', name: 'Alice', points: 100 }])
     expect(() => startBirthdayCell(state, 'versus')).toThrow()
   })
   it('keeps the exact existing placement rule, including tied scores and entries without an ID', () => {

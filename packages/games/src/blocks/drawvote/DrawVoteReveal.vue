@@ -3,7 +3,7 @@
  * Phone reveal: which drawing won (shown on your screen, not just the big one),
  * and whether you voted for it.
  */
-import { DrawThumb } from '@doot-games/ui'
+import { BirthdayPlayerIdentity, DrawThumb } from '@doot-games/ui'
 import { computed } from 'vue'
 import type { DrawVoteContent, DrawVoteInput, DrawVoteRevealSummary } from './block'
 
@@ -28,7 +28,7 @@ const votedWinner = computed(() => !!winner.value && props.myInput?.choice === w
     <div v-if="winner" class="winner">
       <div class="kicker">Winning drawing</div>
       <div class="thumb"><DrawThumb :value="winner.drawing" :aspect="content.aspect" /></div>
-      <p class="wauthor">by {{ winner.author }} &middot; {{ winner.votes }} vote{{ winner.votes === 1 ? '' : 's' }}</p>
+      <p class="wauthor"><BirthdayPlayerIdentity :id="winner.authorId" :name="winner.author" /> &middot; {{ winner.votes }} vote{{ winner.votes === 1 ? '' : 's' }}</p>
     </div>
     <p v-if="votedWinner" class="myvote good">You picked the winner!</p>
     <p v-else-if="myInput?.choice" class="myvote">Your pick didn't take it this time.</p>

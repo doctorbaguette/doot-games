@@ -48,7 +48,7 @@ export function bracket(t: Tournament): MatchView[][] {
 function validState(t: Tournament): boolean {
   const size = t.seeds.length
   if (size < 2 || !Number.isInteger(Math.log2(size)) || size >= t.players.length * 2) return false
-  if (t.players.length % 2 || t.matches.length !== size - 1) return false
+  if (t.matches.length !== size - 1) return false
   const ids = new Set(t.players.map(p => p.id))
   const occupied = t.seeds.filter((id): id is string => id !== null)
   if (ids.size !== t.players.length || occupied.length !== ids.size || new Set(occupied).size !== ids.size
@@ -81,7 +81,8 @@ function validState(t: Tournament): boolean {
 }
 
 /** Also validates restored payloads against the seed list and dependency graph. */
-export const tournamentSchema = stateSchema.refine(validState, 'Ungültiger Turnierstand')
+const knockoutSchema = stateSchema.refine(validState, 'Ungültiger Turnierstand')
+export const tournamentSchema = knockoutSchema.refine(t => t.players.length % 2 === 0, 'Ungültiger VERSUS-Turnierstand')
 
 function shuffle<T>(items: T[], random: () => number): T[] {
   const out = [...items]
@@ -95,6 +96,12 @@ function shuffle<T>(items: T[], random: () => number): T[] {
 export function createTournament(players: TournamentPlayer[], random = Math.random): Tournament {
   if (players.length < 2) throw new Error('Mindestens 2 Spieler müssen teilnehmen.')
   if (players.length % 2) throw new Error('Bitte eine gerade Spielerzahl anmelden. Bei ungerader Anzahl kann das Turnier nicht starten.')
+  return createKnockout(players, random)
+}
+
+/** Shared knockout draw, including odd photo counts. VERSUS keeps its even-player rule. */
+export function createKnockout(players: TournamentPlayer[], random = Math.random): Tournament {
+  if (players.length < 2) throw new Error('Mindestens zwei Teilnehmer werden benötigt.')
   if (new Set(players.map(p => p.id)).size !== players.length || players.some(p => !p.id)) {
     throw new Error('Jeder Teilnehmer benötigt eine eindeutige Spieler-ID.')
   }
@@ -115,7 +122,7 @@ export function createTournament(players: TournamentPlayer[], random = Math.rand
       t.matches.push({ id: `r${round}-m${position}`, status: bye ? 'bye' : 'pending', winnerId: bye ? a ?? b ?? null : null })
     }
   }
-  return tournamentSchema.parse(t)
+  return knockoutSchema.parse(t)
 }
 
 export function currentMatch(t: Tournament): MatchView | undefined {

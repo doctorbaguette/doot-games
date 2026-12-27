@@ -10,7 +10,7 @@
  *  see or kick a specific player. `max={0}` shows everyone (no cap). */
 import { computed, ref } from 'vue'
 import { teamColor } from '../visuals'
-import Avatar from './Avatar.vue'
+import BirthdayPlayerIdentity from './BirthdayPlayerIdentity.vue'
 import Icon from './Icon.vue'
 
 interface RosterPlayer {
@@ -55,8 +55,7 @@ function tint(team?: string): string | undefined {
       :class="{ teamed: !!tint(p.team) }"
       :style="tint(p.team) ? { '--team': tint(p.team) } : undefined"
     >
-      <Avatar :name="p.name" :id="p.id" :size="28" />
-      {{ p.name }}
+      <BirthdayPlayerIdentity :name="p.name" :id="p.id" :size="28" always />
       <span v-if="p.team" class="team-tag">{{ p.team }}</span>
       <button
         v-if="kickable"

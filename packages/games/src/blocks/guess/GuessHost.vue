@@ -10,36 +10,39 @@
  */
 import type { RoundState } from '@doot-games/engine'
 import { injectDootRoom } from '@doot-games/engine/vue'
-import { MediaFrame } from '@doot-games/ui'
-import { computed, ref } from 'vue'
+import { BIRTHDAY_IDENTITIES, MediaFrame, RosterChips } from '@doot-games/ui'
+import { computed, inject, ref } from 'vue'
 import type { GuessContent, GuessInput } from './block'
 
 const props = defineProps<{
   content: GuessContent
-  inputs: Map<string, GuessInput>
+  inputs?: Map<string, GuessInput>
   state: RoundState
   answer?: unknown
+  presentation?: boolean
+  reveal?: { correctIndex?: number; explanation?: string; revealImage?: string }
 }>()
 
 const room = injectDootRoom()
+const identities = inject(BIRTHDAY_IDENTITIES, undefined)
 const revealed = computed(() => props.state === 'reveal')
 
 // Keep where the crowd is leaning secret until reveal so the answer isn't tipped.
 // Default to hidden (so a careless host gets the un-spoiled reveal); only an
 // author who explicitly set hideUntilReveal=false starts live. The host can peek
 // mid-round. This is the host's own screen only; it never publishes anything.
-const showLive = ref(props.content.hideUntilReveal === false)
+const showLive = ref(!props.presentation && props.content.hideUntilReveal === false)
 const showDistribution = computed(() => revealed.value || showLive.value)
 
 const lockedCount = computed(() => {
   let n = 0
-  for (const v of props.inputs.values()) if (v?.choice != null) n++
+  for (const v of props.inputs?.values() ?? []) if (v?.choice != null) n++
   return n
 })
 
 const counts = computed(() => {
   const out = props.content.options.map(() => 0)
-  for (const v of props.inputs.values()) {
+  for (const v of props.inputs?.values() ?? []) {
     const choice = v?.choice
     if (choice != null && out[choice] != null) out[choice]++
   }
@@ -49,7 +52,7 @@ const counts = computed(() => {
 // The correct index comes from the public reveal summary (so big screen + phones
 // agree), falling back to the answer key (which GameHost only provides at reveal).
 const summary = computed(
-  () => room.roundRevealFor(room.round.value.index) as { correctIndex?: number } | undefined,
+  () => props.presentation ? props.reveal : room.roundRevealFor(room.round.value.index) as typeof props.reveal,
 )
 const correctIndex = computed(
   () =>
@@ -60,11 +63,14 @@ const correctIndex = computed(
 const correctOption = computed(() =>
   correctIndex.value >= 0 ? props.content.options[correctIndex.value] : undefined,
 )
+const explanation = computed(() => summary.value?.explanation ?? (props.answer as { explanation?: string } | undefined)?.explanation ?? props.content.explanation ?? '')
 // At the reveal, show a dedicated reveal picture if the author set one, else the
 // correct answer's own picture (a picture quiz keeps its image), else nothing.
-const revealImg = computed(() => props.content.revealImage?.trim() || correctOption.value?.image || '')
+const revealImg = computed(() => summary.value?.revealImage || props.content.revealImage?.trim() || correctOption.value?.image || '')
 const answeredCount = computed(() => lockedCount.value)
 const correctCount = computed(() => (correctIndex.value >= 0 ? (counts.value[correctIndex.value] ?? 0) : 0))
+const correctPlayers = computed(() => correctIndex.value < 0 ? []
+  : room.players.value.filter(player => props.inputs?.get(player.id)?.choice === correctIndex.value))
 
 const showLetters = computed(() => props.content.showLetters !== false)
 // `auto` stacks into one column when answers carry pictures or run long (so nothing
@@ -88,14 +94,16 @@ const letter = (i: number) => String.fromCharCode(65 + i)
     <div v-if="revealed" class="answer-focus">
       <MediaFrame v-if="revealImg" class="answer-img" :src="revealImg" fill max-h="min(54vh, 540px)" />
       <div class="answer-body">
-        <span class="answer-kicker">The answer</span>
+        <span class="answer-kicker">{{ presentation ? 'Richtige Antwort' : 'The answer' }}</span>
         <span class="answer-label">{{
           correctOption?.label || (correctIndex >= 0 ? `Option ${letter(correctIndex)}` : '—')
         }}</span>
         <span v-if="correctOption?.sublabel" class="answer-sub">{{ correctOption.sublabel }}</span>
+        <p v-if="explanation" class="answer-explanation">{{ explanation }}</p>
         <span v-if="answeredCount > 0" class="answer-count">
           <span class="ac-num mono">{{ correctCount }}</span> of {{ answeredCount }} got it
         </span>
+        <RosterChips v-if="identities && correctPlayers.length" :players="correctPlayers" :max="8" />
       </div>
     </div>
 
@@ -113,7 +121,7 @@ const letter = (i: number) => String.fromCharCode(65 + i)
         </li>
       </ul>
 
-      <div class="status-row">
+      <div v-if="!presentation" class="status-row">
         <span class="status"><span class="dot" aria-hidden="true" /> {{ lockedCount }} locked in</span>
         <button type="button" class="peek" :aria-pressed="showLive" @click="showLive = !showLive">
           {{ showLive ? 'Hide answers' : 'Peek at answers' }}
@@ -124,6 +132,7 @@ const letter = (i: number) => String.fromCharCode(65 + i)
 </template>
 
 <style scoped>
+.answer-explanation { white-space:pre-wrap; overflow-wrap:anywhere; font-size:clamp(16px,2vw,24px); line-height:1.5; max-width:65ch; }
 .board-stage {
   flex: 1;
   min-height: 0;

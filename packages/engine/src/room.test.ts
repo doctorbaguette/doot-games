@@ -113,6 +113,34 @@ const GAME = {
   answerKeys: { 0: { correct: 1 } as RelayValue },
 }
 
+it('restores a presentation from public room state without input subscriptions or writes', async () => {
+  const hub = new FakeHub()
+  const host = makeHost(hub, () => 1000)
+  host.loadGame({ ...GAME, publishConfig: { title: 'Public' }, revealSummary: () => ({ correct: 1 }) })
+  await host.connect()
+  const player = makePlayer(hub, 'Alice', () => 1000)
+  await player.connect()
+  await flush()
+  host.start()
+  host.openVoting()
+  player.submit({ choice: 1 })
+  const presentation = new RoomRuntime({ relay: new FakeRelayClient(hub), room: host.room, role: 'presentation', now: () => 1000 })
+  cleanups.push(() => presentation.dispose())
+  const before = [...hub.store]
+  await presentation.connect()
+  expect([...hub.store]).toEqual(before)
+  expect(presentation.getSnapshot()).toMatchObject({ players: [{ name: 'Alice' }], config: { title: 'Public' }, round: { state: 'open', deadline: 21000 } })
+  expect(presentation.inputsFor(0).size).toBe(0)
+  expect(presentation.answerKeyFor(0)).toBeUndefined()
+  expect(presentation.roundRevealFor(0)).toBeUndefined()
+  expect(() => presentation.publishExtra('private-test', 1)).toThrow()
+  expect(() => presentation.submitAudience({ choice: 1 })).toThrow()
+  expect(() => presentation.lock()).toThrow()
+  host.lock()
+  host.reveal()
+  expect(presentation.roundRevealFor(0)).toEqual({ correct: 1 })
+})
+
 describe('RoomRuntime host actions', () => {
   it('syncs host-controlled round content to phones and freezes it on lock', async () => {
     const hub = new FakeHub()
@@ -1516,6 +1544,24 @@ describe('host reload mid-game recovery', () => {
     await connectThenLoad(host2, game)
     expect(host2.getSnapshot().phase).toBe('active')
     expect(host2.getSnapshot().round.state).toBe('open')
+  })
+
+  it('restores a scored reveal snapshot on host reload', async () => {
+    const hub = new FakeHub()
+    const game = { ...GAME, resumable: true, rounds: [{ timer: 20, restoreReveal: true }],
+      revealSummary: () => ({ score: 167 }) }
+    const host = makeTokenHost(hub, () => 1000, 'tok1')
+    await host.connect()
+    host.loadGame(game)
+    host.start()
+    host.openVoting()
+    host.lock()
+    host.reveal()
+    host.dispose()
+    const reloaded = makeTokenHost(hub, () => 2000, 'tok1')
+    await connectThenLoad(reloaded, game)
+    expect(reloaded.getSnapshot().round.state).toBe('reveal')
+    expect(reloaded.roundRevealFor(0)).toEqual({ score: 167 })
   })
 
   it('resumes a (slow) reload even AFTER the round timer expired, not yanking players to lobby', async () => {

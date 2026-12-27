@@ -3,6 +3,7 @@ import { flagshipGames, gameCatalog } from '@doot-games/games/catalog'
 import { GameCover } from '@doot-games/ui'
 import { computed, ref } from 'vue'
 
+const { data: localBoard } = useFetch<{ enabled: boolean }>('/api/local-board', { server: false })
 const code = ref('')
 function join() {
   const c = code.value.trim().toUpperCase()
@@ -53,7 +54,12 @@ useDootSeo({
 </script>
 
 <template>
-  <main>
+  <main v-if="localBoard?.enabled" class="wrap local-board-home">
+    <h1>Meine Gameshow</h1>
+    <NuxtLink to="/host/playlist/local-board" class="btn btn-primary">Spielbrett starten</NuxtLink>
+    <NuxtLink to="/boards/local-board" class="btn btn-ghost">Spielbrett bearbeiten</NuxtLink>
+  </main>
+  <main v-else>
     <div class="wrap">
       <section class="hero">
         <div class="hero-text">

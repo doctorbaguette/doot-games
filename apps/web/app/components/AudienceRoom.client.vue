@@ -11,6 +11,7 @@ import { GameAudience, getPlugin } from '@doot-games/games'
 import { DootLogo, PhoneShell } from '@doot-games/ui'
 import type { Component } from 'vue'
 import { computed, onScopeDispose, ref, watch } from 'vue'
+import { birthdayHasStarted } from '../utils/birthdayBoard'
 
 const props = defineProps<{ room: string }>()
 const runtime = useRuntimeConfig()
@@ -19,6 +20,7 @@ const relay = createClaspRelay(runtime.public.relayUrl as string, { name: 'doot-
 const room = useDootRoom({ relay, room: props.room, role: 'audience', nameFilter: playerNameFilter })
 provideDootRoom(room)
 const birthdayBoard = useBirthdayBoard(room)
+const characters = useBirthdayCharacterState(room, birthdayBoard)
 const boardRunReady = computed(() => !!birthdayBoard.value?.active && room.meta.value?.sessionRunId === birthdayBoard.value.active.runId)
 
 // Adopt the host's per-game theme once meta arrives (same as a player).
@@ -79,7 +81,8 @@ onScopeDispose(() => {
         {{ room.connected.value ? 'live' : '…' }}
       </span>
     </template>
-    <BirthdayBoard v-if="birthdayBoard && !birthdayBoard.active" :state="birthdayBoard" />
+    <BirthdayLobby v-if="birthdayBoard && !birthdayHasStarted(birthdayBoard)" :players="room.players.value" :state="characters" />
+    <BirthdayBoard v-else-if="birthdayBoard && !birthdayBoard.active" :state="birthdayBoard" />
     <SessionGameSurface v-else-if="birthdayBoard?.active && plugin && boardRunReady" :key="birthdayBoard.active.runId" :plugin="plugin" :view="GameAudience" :execution-id="birthdayBoard.active.runId" />
     <div v-else-if="birthdayBoard?.active" class="loading">Der Host bereitet das Feld vor …</div>
     <GameAudience v-else-if="plugin" :plugin="plugin" />

@@ -13,3 +13,8 @@ export * from './results'
 export * from './plugin'
 export * from './block'
 export * from './board'
+export * from './tier-match'
+export * from './map-attack'
+export * from './photo-royale'
+
+export * from './star-rating'

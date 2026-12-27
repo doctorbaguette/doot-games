@@ -1,4 +1,5 @@
-import { createSSRApp, defineComponent, h, ref, type Component, type ComponentInternalInstance } from 'vue'
+import { computed, createSSRApp, defineComponent, h, ref, type Component, type ComponentInternalInstance } from 'vue'
+import { BIRTHDAY_POINTS_KEY, globalBetBalance } from './globalBetting'
 import { renderToString } from 'vue/server-renderer'
 import { DOOT_ROOM_KEY, type DootRoom } from '@doot-games/engine/vue'
 import { describe, expect, it, vi } from 'vitest'
@@ -16,7 +17,7 @@ interface Controls {
   pending: { kind: 'reset' } | null; error: string
 }
 
-async function mount(count = 4, view: Component = ChallengeHost, isHost = true) {
+async function mount(count = 4, view: Component = ChallengeHost, isHost = true, birthdayPoints?: Record<string, number>) {
   const content = ref<ExternalChallengeContent>({ title: 'Nidhogg', description: 'Turnier' })
   const players = ref(Array.from({ length: count }, (_, i) => ({ id: `p${i}`, name: `Spieler ${i}`, joinedAtIndex: 0 })))
   const round = ref({ index: 0, state: 'open' })
@@ -35,6 +36,8 @@ async function mount(count = 4, view: Component = ChallengeHost, isHost = true) 
   let instance: ComponentInternalInstance | undefined
   const app = createSSRApp(defineComponent({ setup: () => () => h(view, { content: content.value }) }))
   app.provide(DOOT_ROOM_KEY, room)
+  const points = ref(birthdayPoints ?? {})
+  if (birthdayPoints) app.provide(BIRTHDAY_POINTS_KEY, computed(() => points.value))
   app.mixin({ created() { if (this.$.type === view) instance = this.$ } })
   const html = await renderToString(app)
   // Inspect the real component handlers; SSR gives each view its usual injected room.
@@ -45,10 +48,30 @@ async function mount(count = 4, view: Component = ChallengeHost, isHost = true) 
     controls.winner = currentMatch(content.value.tournament!)!.slots[0]!
     controls.confirm(); sync()
   }
-  return { html, content, players, round, publish, controls, sync, win }
+  return { html, content, players, round, publish, controls, sync, win, points }
 }
 
 describe('Tournament host and phone views', () => {
+  it('enforces global funding at the host, reserves a single stake and rejects late changes', async () => {
+    const ui = await mount(4, ChallengeHost, true, {})
+    ui.controls.create(); ui.sync()
+    const match = currentMatch(ui.content.value.tournament!)!, bettor = match.betting!.eligible[0]!.id
+    const key = betChannel(0, match.betting!.id, bettor)
+    ui.controls.receiveBet({ pickId: match.slots[0] }, key); ui.sync()
+    expect(currentMatch(ui.content.value.tournament!)!.betting!.picks).toHaveLength(0)
+    ui.points.value[bettor] = 10
+    ui.controls.receiveBet({ pickId: match.slots[0] }, key); ui.sync()
+    expect(globalBetBalance(ui.points.value, ui.content.value.tournament!, bettor)).toBe(0)
+    ui.controls.receiveBet({ pickId: match.slots[1] }, key); ui.sync()
+    expect(currentMatch(ui.content.value.tournament!)!.betting!.picks).toHaveLength(1)
+    expect(globalBetBalance(ui.points.value, ui.content.value.tournament!, bettor)).toBe(0)
+    ui.controls.start(); ui.sync()
+    ui.controls.receiveBet({ pickId: match.slots[0] }, key); ui.sync()
+    expect(currentMatch(ui.content.value.tournament!)!.betting!.picks[0]!.pickId).toBe(match.slots[1])
+    ui.controls.winner = match.slots[1]!
+    ui.controls.confirm(); ui.sync()
+    expect(globalBetBalance(ui.points.value, ui.content.value.tournament!, bettor)).toBe(20)
+  })
   it('accepts spectator requests only before start and scores the saved pick on confirmation', async () => {
     const ui = await mount()
     ui.controls.create(); ui.sync()

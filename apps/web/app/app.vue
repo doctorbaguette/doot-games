@@ -4,8 +4,12 @@ import { DootLogo, SiteFooter, ThemeProvider } from '@doot-games/ui'
 
 const theme = useState('doot-theme', () => 'doot')
 const route = useRoute()
+const { data: localBoard } = useFetch<{ enabled: boolean }>('/api/local-board', { server: false })
 const chrome = computed(
-  () => !route.path.startsWith('/host/') && !route.path.startsWith('/play/') && !route.path.startsWith('/watch/'),
+  () => !route.path.startsWith('/host/') && !route.path.startsWith('/play/') && !route.path.startsWith('/watch/')
+    && !route.path.startsWith('/presentation/')
+    && !(localBoard.value?.enabled && ['/', '/boards/local-board'].includes(route.path))
+    && !['/dev/map-attack', '/dev/avatars', '/dev/design-lab', '/dev/star-rating'].includes(route.path),
 )
 
 // The account control (avatar + dropdown, or Log in / Sign up) lives in
@@ -21,7 +25,7 @@ useDootSeo()
 
 <template>
   <ThemeProvider :theme-id="theme">
-    <header v-if="chrome" class="topbar">
+    <header v-if="chrome" class="topbar" :class="{ 'board-navigation': route.path.startsWith('/boards/') }">
       <div class="inner">
         <NuxtLink to="/" class="navlink" style="padding:0;background:none;border:none">
           <DootLogo :size="40" />
@@ -178,6 +182,7 @@ useDootSeo()
     overflow-x: auto;
     gap: 4px;
   }
+  .board-navigation .nav { flex-wrap:wrap }
   .account {
     margin-right: 0;
   }

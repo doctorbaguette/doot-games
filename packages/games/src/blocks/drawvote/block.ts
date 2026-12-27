@@ -56,7 +56,7 @@ export interface DrawVoteAnswer {
 }
 export interface DrawVoteRevealSummary {
   prompt: string
-  tallies: Array<{ id: string; drawing: DrawValue; votes: number; author: string }>
+  tallies: Array<{ id: string; drawing: DrawValue; votes: number; author: string; authorId?: string }>
   winnerId: string | null
 }
 
@@ -99,6 +99,7 @@ export const drawVoteBlock = defineBlock<DrawVoteContent, DrawVoteInput>({
   isComplete: (_c, input) => input.choice !== '',
   PlayerInput: DrawVotePlayer,
   HostDisplay: DrawVoteHost,
+  Presentation: DrawVoteHost,
   PlayerReveal: DrawVoteReveal,
 
   // Build the anonymized, shuffled drawing gallery from the prior draw round.
@@ -143,6 +144,7 @@ export const drawVoteBlock = defineBlock<DrawVoteContent, DrawVoteInput>({
       drawing: o.drawing,
       votes: counts.get(o.id) ?? 0,
       author: nameOf(authors[o.id] ?? ''),
+      ...(authors[o.id] ? { authorId: authors[o.id] } : {}),
     }))
     tallies.sort((a, b) => b.votes - a.votes)
     return { prompt: ctx.content.prompt, tallies, winnerId: tallies[0]?.votes ? tallies[0].id : null }

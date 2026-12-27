@@ -35,6 +35,7 @@ export const externalChallengeBlock = defineBlock<ExternalChallengeContent, Reco
   emptyInput: () => ({}),
   isComplete: () => false,
   HostDisplay: ChallengeHost,
+  Presentation: ChallengePlayer,
   PlayerInput: ChallengePlayer,
   aggregate: ({ rounds, players }) => {
     const totals = new Map<string, { id: string; name: string; score: number }>()

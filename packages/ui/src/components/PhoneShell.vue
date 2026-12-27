@@ -66,6 +66,11 @@ watch(dim, (v) => saveDim(v))
   flex-direction: column;
   gap: 16px;
   padding: 22px;
+  min-width: 0;
+}
+@media(max-width:700px) {
+  .phone-shell { padding:12px 8px 22px; }
+  .phone-body { padding:10px; }
 }
 .dim-veil {
   position: fixed;

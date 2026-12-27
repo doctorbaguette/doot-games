@@ -139,6 +139,7 @@ export function useDootRoom(options: UseDootRoomOptions) {
       setRoundContent: (content: Parameters<RoomRuntime['setRoundContent']>[0]) => runtime.setRoundContent(content),
       openVoting: () => runtime.openVoting(),
       lock: () => runtime.lock(),
+      abort: () => runtime.abort(),
       reveal: () => runtime.reveal(),
       next: () => runtime.next(),
       finish: (summary: Parameters<RoomRuntime['finish']>[0]) => runtime.finish(summary),

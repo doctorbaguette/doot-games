@@ -1,13 +1,17 @@
+import { legacyBirthdayBoard } from './legacyBirthdayBoard.fixture'
 import { afterEach, describe, expect, it } from 'vitest'
 import { RoomRuntime, addr, type RelayCallback, type RelayClient, type RelayValue } from '@doot-games/engine'
 import type { DootRoom } from '@doot-games/engine/vue'
 import type { GameComposition } from '@doot-games/sdk'
-import { scoreGame } from '@doot-games/games'
+import { scoreGame, sealMapAttackInput, type MapAttackPublic } from '@doot-games/games'
 import { BIRTHDAY_BOARD_CHANNEL, birthdayBoardSchema, finishBirthdayCell, newBirthdayBoard, startBirthdayCell, type BirthdayBoardState } from './birthdayBoard'
-import { birthdayGame } from './birthdayBoardGames'
+import { defaultBoardMapAttack, defaultPhotoRoyale } from '@doot-games/sdk'
+import { birthdayGame, birthdayGameForField } from './birthdayBoardGames'
 import { buildSessionGame, createSessionGameScope } from './sessionGameAdapter'
 import { acceptBetRequest, confirmMatch, createTournament, currentMatch, openBetting, startMatch, tournamentSchema } from '../../../../packages/games/src/blocks/external-challenge/tournament'
 import { betChannel } from '../../../../packages/games/src/blocks/external-challenge/betting'
+import { ownMapAttackInput } from '../../../../packages/games/src/blocks/map-attack/submissions'
+import { botInput, botRandom } from './birthdayBots'
 
 class Hub {
   values = new Map<string, RelayValue>()
@@ -54,6 +58,148 @@ function binding(runtime: RoomRuntime): DootRoom {
 }
 
 describe('Birthday board on the existing Doot room', () => {
+  it('keeps MAP ATTACK pins private, restores the accepted snapshot after timeout and settles once', async () => {
+    const hub = new Hub(), host = make(hub, 'host')
+    await host.connect()
+    const phones = ['Manuell', 'Bot 01', 'Bot 02', 'Bot 03'].map(name => make(hub, 'player', name))
+    await Promise.all(phones.map(phone => phone.connect()))
+    await flush()
+    const board = legacyBirthdayBoard()
+    const cell = board.categories[0]!.cells[0]!
+    const first = { lng: 11.0721568, lat: 49.454, name: 'Privater Standort' }
+    const second = { lng: 11.07, lat: 49.45, name: 'Zweiter Standort' }
+    const { lng, lat } = first
+    const onePin = [{ lng, lat }]
+    const twoPins = [...onePin, { lng: second.lng, lat: second.lat }]
+    const run = 'protected-map-run'
+    cell.value = 500
+    cell.target = { kind: 'builtin', game: 'map-attack', 'map-attack': {
+      ...defaultBoardMapAttack(), mode: 'find-all', timer: 5, solution: [first, second],
+    } }
+    const state = startBirthdayCell(newBirthdayBoard(board), cell.id, run)
+    const { plugin, config } = birthdayGameForField(cell.id, board)
+    const loaded = (runtime: RoomRuntime) => buildSessionGame(plugin, config, runtime, 'doot', run)
+    host.nextGame(loaded(host))
+    const published = hub.values.get(addr.config('BORD')) as unknown as GameComposition
+    const instance = published.rounds[0]!
+    const content = instance.content as MapAttackPublic
+    expect(content.pinCount).toBe(2)
+    expect(JSON.stringify([...hub.values])).not.toContain('Privater Standort')
+    expect(hub.values.has(addr.roundAnswer('BORD', 0))).toBe(false)
+    expect(JSON.stringify(state)).not.toContain(String(first.lng))
+
+    host.openVoting()
+    const phone = phones[0]!
+    const address = { index: 0, player: phone.getSnapshot().me.id }
+    const packet = (pins: typeof twoPins, confirmed: boolean) => sealMapAttackInput(content, address, { pins, confirmed })!
+    expect(sealMapAttackInput(content, address, { pins: onePin, confirmed: true })).toBeUndefined()
+    phone.submit(packet(twoPins, true))
+    phone.submit(packet(twoPins, false))
+    phone.submit(packet(onePin, false))
+    for (const bot of phones.slice(1)) {
+      const { id } = bot.getSnapshot().me
+      bot.submit(botInput({ content, instance, player: id, random: botRandom(id) })!)
+    }
+    expect(host.inputsFor(0).size).toBe(4)
+    expect(host.inputsFor(0).get(address.player)).toEqual({ pins: onePin, confirmed: false })
+    expect(phones[1]!.inputsFor(0).has(address.player)).toBe(false)
+    const wire = hub.values.get(addr.input('BORD', 0, address.player))
+    expect(wire).toMatchObject({ data: expect.any(String), key: expect.any(String), nonce: expect.any(String) })
+    expect(JSON.stringify(wire)).not.toContain(String(first.lng))
+    expect(ownMapAttackInput(content, { ...address, player: 'other' }, wire)).toBeUndefined()
+    const reloadedPhone = make(hub, 'player', 'Manuell')
+    await reloadedPhone.connect()
+    expect(ownMapAttackInput(content, address, reloadedPhone.inputFor(0))).toEqual({ pins: onePin, confirmed: false })
+
+    phone.submit({ pins: twoPins, confirmed: true, points: 500 })
+    expect(host.inputsFor(0).get(address.player)).toEqual({ pins: onePin, confirmed: false })
+    host.tick(6000)
+    expect(host.getSnapshot().round.state).toBe('locked')
+    phone.submit(packet(twoPins, true))
+    expect(hub.values.has(addr.roundAnswer('BORD', 0))).toBe(false)
+    host.dispose()
+    const reloadedHost = make(hub, 'host')
+    reloadedHost.loadGame(loaded(reloadedHost))
+    await reloadedHost.connect()
+    expect(reloadedHost.getSnapshot().round.state).toBe('locked')
+    expect(reloadedHost.inputsFor(0).get(address.player)).toEqual({ pins: onePin, confirmed: false })
+    reloadedHost.reveal()
+    expect(reloadedPhone.roundRevealFor(0)).toMatchObject({ solution: [first, second] })
+    const results = scoreGame(plugin, config, {
+      players: reloadedHost.recentPlayers(), inputsFor: i => reloadedHost.inputsFor(i),
+      revealFor: i => reloadedHost.roundRevealFor(i), answerKeys: {},
+    })
+    const settled = finishBirthdayCell(state, run, results, { game: 'map-attack' })
+    expect(settled.active).toBeNull()
+    expect(settled.completed[0]?.scores.find(row => row.id === address.player)?.points).toBe(250)
+    expect(() => finishBirthdayCell(settled, run, results, { game: 'map-attack' })).toThrow()
+  })
+
+  it('transfers the PHOTO ROYALE champion field value exactly once', () => {
+    const board = legacyBirthdayBoard()
+    const field = board.categories[0]!.cells[0]!
+    field.value = 675
+    field.target = { kind: 'builtin', game: 'photo-royale', 'photo-royale': defaultPhotoRoyale() }
+    const { config, plugin } = birthdayGameForField(field.id, board)
+    expect(plugin.manifest.id).toBe('photo-royale')
+    expect(config.rounds[0]?.content).toMatchObject({ maxPoints: 675, hostWeight: 3, voteSeconds: 20, uploadSeconds: 180 })
+    const active = startBirthdayCell(newBirthdayBoard(board), field.id, 'photo-run')
+    const results = { leaderboard: [{ id: 'one', name: 'Marie', score: 675 }] }
+    const outcome = { game: 'photo-royale' as const, winnerIds: ['one'] }
+    const settled = finishBirthdayCell(active, 'photo-run', results, outcome)
+    expect(settled.completed[0]?.scores).toEqual([{ id: 'one', name: 'Marie', points: 675 }])
+    expect(() => finishBirthdayCell(settled, 'photo-run', results, outcome)).toThrow()
+  })
+
+  it('restores independent TIER MATCH drafts, withholds the key and settles points once after timeout', async () => {
+    const hub = new Hub(), host = make(hub, 'host')
+    await host.connect()
+    const phones = ['Alice', 'Bob'].map(name => make(hub, 'player', name))
+    await Promise.all(phones.map(phone => phone.connect()))
+    await flush()
+    const board = legacyBirthdayBoard()
+    const cell = board.categories[0]!.cells[0]!
+    cell.value = 500
+    const imageId = 'img_' + 'a'.repeat(32)
+    const revealImageId = 'img_' + 'b'.repeat(32)
+    cell.target = { kind: 'builtin', game: 'tier-match', 'tier-match': {
+      title: 'TIER MATCH', description: '', prompt: 'Rekonstruiere das Ranking.', timer: 5, revealImageId,
+      objects: [{ id: 'one', name: 'One', tier: 'S', imageId }, { id: 'two', name: 'Two', tier: 'B', imageId }],
+    } }
+    let state = startBirthdayCell(newBirthdayBoard(board), cell.id, 'tier-run')
+    const { plugin, config } = birthdayGameForField(cell.id, board, { [imageId]: '/object-image', [revealImageId]: '/private-reveal-image' })
+    host.nextGame(buildSessionGame(plugin, config, host, 'doot', 'tier-run'))
+    expect(JSON.stringify(state)).not.toContain('imageId')
+    const published = hub.values.get(addr.config('BORD')) as unknown as GameComposition
+    expect(published.rounds[0]!.content).toMatchObject({ solution: {}, revealImage: '' })
+    expect(JSON.stringify([...hub.values])).not.toContain('/private-reveal-image')
+
+    host.openVoting()
+    phones[0]!.submit({ assignments: { one: 'D', two: 'B' }, confirmed: true })
+    phones[0]!.submit({ assignments: { one: 'S' }, confirmed: false })
+    phones[1]!.submit({ assignments: { one: 'S', two: 'B' }, confirmed: true })
+    const reloaded = make(hub, 'player', 'Alice')
+    await reloaded.connect()
+    await flush()
+    expect(reloaded.inputFor(0)).toEqual({ assignments: { one: 'S' }, confirmed: false })
+    host.tick(6000)
+    expect(host.getSnapshot().round.state).toBe('locked')
+    host.reveal()
+    await flush()
+    expect(phones[1]!.roundRevealFor(0)).toMatchObject({ solution: { one: 'S', two: 'B' }, revealImage: '/private-reveal-image' })
+    phones[0]!.submit({ assignments: { one: 'S', two: 'B' }, confirmed: true })
+    const results = scoreGame(plugin, config, {
+      players: host.recentPlayers(),
+      inputsFor: i => host.inputsFor(i),
+      revealFor: i => host.roundRevealFor(i),
+      answerKeys: {},
+    })
+    expect(results.leaderboard?.map(row => [row.name, row.score])).toEqual([['Bob', 500], ['Alice', 250]])
+    state = finishBirthdayCell(state, 'tier-run', results, { game: 'tier-match' })
+    expect(state.completed[0]?.scores.map(row => row.points)).toEqual([500, 250])
+    expect(() => finishBirthdayCell(state, 'tier-run', results, { game: 'tier-match' })).toThrow()
+  })
+
   it('plays VERSUS with bets, quiz and draw/vote while keeping four identities and the public board', async () => {
     const hub = new Hub(), host = make(hub, 'host')
     await host.connect()
@@ -108,6 +254,8 @@ describe('Birthday board on the existing Doot room', () => {
         host.lock(); host.reveal(); host.next()
         const gallery = host.runtimeContentFor(1) as { options: Array<{ id: string }> }
         expect(gallery.options).toHaveLength(4)
+        expect(JSON.stringify([...hub.values])).not.toContain('"authorId"')
+        expect(phones[0]!.runtimeContentFor(1)).toEqual(gallery)
         const answer = host.answerKeyFor(1) as { authors: Record<string, string> }
         host.openVoting()
         for (const [i, scope] of phoneScopes.entries()) {
@@ -115,6 +263,9 @@ describe('Birthday board on the existing Doot room', () => {
           scope.room.submit({ choice })
         }
         host.lock(); host.reveal()
+        expect(phones[0]!.roundRevealFor(1)).toMatchObject({
+          tallies: expect.arrayContaining([expect.objectContaining({ authorId: identities[0] })]),
+        })
       }
       const effective = { ...loaded.config as unknown as GameComposition,
         rounds: (loaded.config as unknown as GameComposition).rounds.map((r, i) => ({ ...r, content: host.runtimeContentFor(i) ?? r.content })) }

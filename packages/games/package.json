@@ -7,6 +7,7 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./knockout": "./src/blocks/external-challenge/tournament.ts",
     "./catalog": "./src/catalog.ts",
     "./markdown": "./src/markdown.ts"
   },
@@ -19,13 +20,16 @@
     "@doot-games/sdk": "workspace:*",
     "@doot-games/themes": "workspace:*",
     "@doot-games/ui": "workspace:*",
+    "maplibre-gl": "^6.20.0",
     "obscenity": "^0.4.6",
-    "three": "0.184.0"
+    "three": "0.184.0",
+    "tweetnacl": "^1.0.3"
   },
   "peerDependencies": {
     "vue": "^3.5.0"
   },
   "devDependencies": {
+    "@types/geojson": "^7946.0.16",
     "@types/three": "0.184.1"
   }
 }

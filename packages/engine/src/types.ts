@@ -18,7 +18,7 @@ export type RoundState = 'ready' | 'open' | 'locked' | 'reveal'
  *  their phone: they read the display state but never submit, never appear in the
  *  scored roster, and never count toward the player cap. `viewer` is a trusted
  *  second screen (it reads inputs); audience does not. */
-export type Role = 'host' | 'player' | 'viewer' | 'audience'
+export type Role = 'host' | 'player' | 'viewer' | 'audience' | 'presentation'
 
 /** Current round pointer and timing. */
 export interface RoundInfo {

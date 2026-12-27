@@ -50,6 +50,9 @@ export const gameCatalog: GameCatalogEntry[] = [
   { id: 'quiz-or-die', name: 'Quiz or Die', version: '0.1.0', flagship: true, description: 'A deadly quiz show. Answer right and walk free; answer wrong and meet the host in the Cellar. The last one out the door survives.', pool: { deckKind: 'quiz', placeholderBlock: 'cellar', answerColumns: ['correct', 'answer', 'belong'] } },
   { id: 'type-the-answer', name: 'Type the Answer', version: '0.1.0', flagship: true, description: 'Free-text trivia: type the answer on your phone. Spelling and accents are forgiven.', pool: { deckKind: 'quiz', placeholderBlock: 'answer', answerColumns: ['answers', 'answer'] } },
   { id: 'would-you-rather', name: 'Would You Rather', version: '0.1.0', flagship: true, description: 'Forced-choice dilemmas: the room picks a side and you see how it split.', pool: { deckKind: 'generic', placeholderBlock: 'poll' } },
+  { id: 'photo-royale', name: 'PHOTO ROYALE', version: '0.1.0', flagship: false, description: 'Vote on the best gallery photo in a knockout tournament.' },
+  { id: 'tier-match', name: 'TIER MATCH', version: '0.1.0', flagship: false, description: 'Reconstruct a secret tier list.' },
+  { id: 'map-attack', name: 'MAP ATTACK', version: '0.1.0', flagship: false, description: 'Pinpoint locations on an interactive map.' },
   { id: 'tier-list', name: 'Tier List', version: '0.1.0', flagship: true, description: 'Build the S-to-D board together. The room decides where each one lands.', pool: { deckKind: 'prompt', placeholderBlock: 'tier' } },
   { id: 'over-under', name: 'Over / Under', version: '0.1.0', flagship: true, description: 'Estimation trivia: is the real figure over or under the line? Closest call climbs the board.', pool: { deckKind: 'quiz', placeholderBlock: 'guess', answerColumns: ['correct', 'answer'] } },
   { id: 'categories', name: 'Categories', version: '0.1.0', flagship: true, description: 'Scattergories: a letter, a few categories, race to fill them in. Unique answers score.', pool: { deckKind: 'prompt', placeholderBlock: 'categories' } },
@@ -61,6 +64,8 @@ export const gameCatalog: GameCatalogEntry[] = [
   { id: 'wavelength', name: 'Wavelength', version: '0.1.0', flagship: true, description: 'One player sees a secret point on a spectrum and gives a clue. The room guesses where it lands.' },
   { id: 'bingo', name: 'Bingo', version: '0.1.0', flagship: true, description: 'Everyone gets a unique card. The host calls it; mark yours and race to a line. First bingo wins.' },
   { id: 'call-it', name: 'Call It', version: '0.1.0', flagship: true, description: 'Live predictions for a room with a screen on. The host calls it, you pick, and calling it right scores.' },
+  { id: 'star-rating', name: 'STAR RATING', version: '0.1.0', flagship: false, description: 'Erratet eine persönliche Sternebewertung.' },
+  { id: 'horse-race', name: 'Pferderennen', version: '0.1.0', flagship: false, description: 'Punktewetten f?r drei physische Kartenrennen.' },
   { id: 'external-challenge', name: 'External Challenge', version: '0.1.0', flagship: true, description: 'Externe Duelle wie Nidhogg oder Wii Bowling mit manueller Punktevergabe.' },
   { id: 'retro-arcade', name: 'Retro Arcade', version: '0.1.0', flagship: true, description: 'Any ROM, played together. Phones and gamepads are the controllers, in the room or remote.' },
   { id: 'pit-party', name: 'Pit Party', version: '0.1.0', flagship: true, description: 'A split-screen kart Grand Prix. Drive from your phone, drift for boosts, race for the cup.' },
@@ -86,10 +91,13 @@ export function isKnownPlugin(id: string): boolean {
  * a new answer-bearing block can't silently leak through the API.
  */
 export const REDACTION_RULES: Record<string, Record<string, unknown>> = {
+  'tier-match': { solution: {}, revealImage: '' },
+  'map-attack': { solution: [] },
+  'star-rating': { correct: null, moderation: { viewings: [], personal: '', trivia: '', notes: '' } },
   // `correct` is the answer index; `revealImage` is the "answer in context" picture
   // shown only at reveal, so both are withheld until then (delivered via the reveal
   // summary). The question `image` and the options stay (they're shown during play).
-  guess: { correct: -1, revealImage: '' },
+  guess: { correct: -1, revealImage: '', explanation: '' },
   // Type-the-answer trivia: the accepted answers are the key; blank them before
   // serving a saved answer-based game to a non-owner.
   answer: { answers: [] },

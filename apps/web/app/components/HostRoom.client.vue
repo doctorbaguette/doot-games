@@ -21,6 +21,7 @@ import {
   inlineDecks,
   maskDerivedPublish,
   poolRowsFor,
+  protectGameInputs,
   redactGameConfig,
   resolveComposition,
 } from '@doot-games/games'
@@ -138,7 +139,7 @@ function applyTimers(config: GameComposition): GameComposition {
   if (!timersOff.value) return config
   return {
     ...config,
-    rounds: config.rounds.map((r) => ({
+    rounds: config.rounds.map((r) => r.block === 'map-attack' ? r : ({
       ...r,
       content: { ...(r.content as Record<string, unknown>), timer: null },
     })),
@@ -159,7 +160,7 @@ function resolveConfig(): GameComposition {
   return applyTimers(game.defaultConfig)
 }
 
-function buildLoadedGame() {
+function buildLoadedGame(freshMapKey = false) {
   // Expand any deck-backed rounds (draw/bindings/pool) into plain rounds for play.
   // A no-op for games without decks, so existing games are unchanged.
   const config = resolveComposition(game, resolveConfig(), roomCode)
@@ -178,10 +179,12 @@ function buildLoadedGame() {
     title: config.title || game.manifest.name,
     themeId,
   }
+  const publishConfig = redactGameConfig(game, config)
   return {
     meta,
     config: config as unknown as RelayValue,
-    publishConfig: redactGameConfig(game, config) as unknown as RelayValue,
+    publishConfig: publishConfig as unknown as RelayValue,
+    ...protectGameInputs(publishConfig, hostToken, hostToken, freshMapKey),
     rounds: gameRounds(game, config),
     resumable,
     // Dynamic deadlines: a derived judge round scales its window to the gallery
@@ -218,7 +221,7 @@ load()
 // no score bleed) but keeps the room + roster. Same room code, same content (the
 // pooled sample is seeded by the code). For a fresh group, use "New room" instead.
 function playAgain() {
-  room.host.nextGame(buildLoadedGame())
+  room.host.nextGame(buildLoadedGame(true))
 }
 provide('dootPlayAgain', playAgain)
 // Re-sample when the host changes the round count in the lobby (before start only).

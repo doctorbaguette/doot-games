@@ -4,8 +4,9 @@
  * Thumbnails are SVG (DrawThumb) so a roomful of drawings renders without a
  * WebGL context per tile.
  */
-import { DrawThumb, type DrawValue } from '@doot-games/ui'
-import { computed } from 'vue'
+import { BIRTHDAY_IDENTITIES, DrawThumb, RosterChips, type DrawValue } from '@doot-games/ui'
+import { injectDootRoom } from '@doot-games/engine/vue'
+import { computed, inject } from 'vue'
 import type { DrawContent } from './block'
 
 const props = defineProps<{
@@ -21,6 +22,8 @@ const drawings = computed(() =>
 // When this draw round feeds a vote (liveGallery off), keep the gallery hidden so
 // it stays a surprise for the anonymized vote; show only a count, like QuipHost.
 const showGallery = computed(() => props.content.liveGallery !== false)
+const identities = inject(BIRTHDAY_IDENTITIES, undefined)
+const room = identities ? injectDootRoom() : undefined
 </script>
 
 <template>
@@ -38,6 +41,7 @@ const showGallery = computed(() => props.content.liveGallery !== false)
     <p v-else class="empty">
       {{ state === 'open' ? 'Waiting for the first strokes…' : 'Drawings will appear here.' }}
     </p>
+    <RosterChips v-if="identities && room?.players.value.length" :players="room.players.value" :max="8" />
   </div>
 </template>
 

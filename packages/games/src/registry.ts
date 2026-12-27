@@ -4,6 +4,8 @@
  */
 
 import type { GamePlugin } from '@doot-games/sdk'
+import { starRating } from './games/star-rating'
+import { horseRace } from './games/horse-race'
 import { externalChallenge } from './games/external-challenge'
 import { backronym } from './games/backronym'
 import { ballpark } from './games/ballpark'
@@ -23,6 +25,7 @@ import { madLibs } from './games/mad-libs'
 import { mostLikely } from './games/most-likely'
 import { openMic } from './games/open-mic'
 import { pitParty } from './games/pit-party'
+import { photoRoyale } from './games/photo-royale'
 import { poll } from './games/poll'
 import { quipClash } from './games/quip-clash'
 import { quizOrDie } from './games/quiz-or-die'
@@ -35,6 +38,8 @@ import { spectrum } from './games/spectrum'
 import { splitRoom } from './games/split-room'
 import { storyChain } from './games/story-chain'
 import { survey } from './games/survey'
+import { tierMatch } from './games/tier-match'
+import { mapAttack } from './games/map-attack'
 import { tierList } from './games/tier-list'
 import { truthOrShare } from './games/truth-or-share'
 import { typeTheAnswer } from './games/type-the-answer'
@@ -48,6 +53,7 @@ export const builtinPlugins: GamePlugin[] = [
   guess,
   rate,
   poll,
+  photoRoyale,
   rank,
   draw,
   buzzer,
@@ -70,6 +76,8 @@ export const builtinPlugins: GamePlugin[] = [
   typeTheAnswer,
   wouldYouRather,
   tierList,
+  tierMatch,
+  mapAttack,
   overUnder,
   categories,
   survey,
@@ -81,6 +89,8 @@ export const builtinPlugins: GamePlugin[] = [
   bingo,
   callIt,
   externalChallenge,
+  horseRace,
+  starRating,
   retroArcade,
   pitParty,
   custom,

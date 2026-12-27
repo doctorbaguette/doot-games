@@ -26,7 +26,7 @@ import { buildSessionGame } from '../utils/sessionGameAdapter'
 
 // `gameIds`: a saved playlist's lineup (from /host/playlist/[id]); when given, the
 // picker is skipped and the session starts on that lineup.
-const props = defineProps<{ gameIds?: string[]; boardPrototype?: boolean; boardDefinition?: BoardDefinition; boardSourceId?: string }>()
+const props = defineProps<{ gameIds?: string[]; boardPrototype?: boolean; boardDefinition?: BoardDefinition; boardSourceId?: string; boardMediaUrls?: Record<string, string>; testRoom?: boolean; testImages?: boolean; offerTest?: boolean }>()
 const isBoard = computed(() => !!props.boardPrototype || !!props.boardDefinition)
 const runtime = useRuntimeConfig()
 const themeState = useState<string>('doot-theme', () => 'doot')
@@ -36,7 +36,7 @@ const themeId = themeState.value
 // room instead of stranding players on a regenerated code (see useHostSession). A saved
 // playlist gets its own context (a different playlist starts a fresh room); the ad-hoc
 // picker uses a stable context so it resumes on refresh.
-const sessionContext = props.boardSourceId ? `birthday-board:${props.boardSourceId}` : props.boardPrototype ? 'birthday-board-prototype' : props.gameIds?.length ? `pl:${props.gameIds.join(',')}` : 'session'
+const sessionContext = props.boardSourceId ? `birthday-board:${props.boardSourceId}${props.testRoom ? ':test' : ''}${props.testImages ? ':images' : ''}` : props.boardPrototype ? 'birthday-board-prototype' : props.gameIds?.length ? `pl:${props.gameIds.join(',')}` : 'session'
 const { room: roomCode, token: hostToken } = useHostSession({ context: sessionContext })
 const relay = createClaspRelay(runtime.public.relayUrl as string, { name: 'doot-session-host' }, { assets: createEphemeralAssets(roomCode) })
 const room = useDootRoom({ relay, room: roomCode, role: 'host', hostToken, nameFilter: playerNameFilter })
@@ -187,27 +187,36 @@ function newRoom() {
   if (typeof window !== 'undefined') window.location.reload()
 }
 function newBoardShow() {
-  if (!canNewRoom.value || !window.confirm('Neue Gameshow mit dem aktuell gespeicherten Board starten? Du erhältst einen neuen Raumcode. Die bisherige Show und ihre Session-Punkte werden nicht weitergeführt; die gespeicherte Vorlage bleibt erhalten.')) return
+  if (!canNewRoom.value || !window.confirm('Neuen Raum mit dem aktuell gespeicherten Board erstellen? Der neue Raum beginnt mit einer leeren Lobby und ohne Punkte.')) return
   resetHostSession(sessionContext)
   window.location.reload()
+}
+function openPresentation() {
+  window.open(`/presentation/${encodeURIComponent(room.code.value)}`, '_blank', 'popup,noopener,width=1280,height=720')
 }
 </script>
 
 <template>
-  <Stage>
+  <Stage :class="{ 'birthday-desktop birthday-host-control': isBoard }">
     <template #bar>
       <NuxtLink to="/" class="home-link" aria-label="Doot home"><DootLogo :size="40" /></NuxtLink>
       <div class="bar-right">
         <span v-if="idx >= 0 && !finished" class="chip">Game {{ idx + 1 }}/{{ picks.length }}</span>
-        <span class="chip">{{ playerCount }} {{ playerCount === 1 ? 'player' : 'players' }}</span>
+        <span v-if="isBoard" class="chip">Host Control · {{ room.connected.value ? 'Verbunden' : 'Verbindet …' }}</span>
+        <span class="chip">{{ playerCount }} {{ isBoard ? 'Spieler' : playerCount === 1 ? 'player' : 'players' }}</span>
         <span class="code mono">{{ room.code.value }}</span>
+        <button v-if="isBoard" type="button" class="btn btn-primary" :disabled="!room.ready.value" @click="openPresentation">Präsentation öffnen</button>
         <button v-if="canNewRoom && !isBoard" type="button" class="newroom" title="Start a fresh room with a new code" @click="newRoom">New room</button>
-        <button v-if="canNewRoom && isBoard" type="button" class="newroom" @click="newBoardShow">Neue Gameshow starten</button>
+        <button v-if="canNewRoom && isBoard && boardSourceId !== 'local-board'" type="button" class="newroom" @click="newBoardShow">Neuen Raum erstellen</button>
       </div>
     </template>
 
     <!-- SETUP: pick the games -->
-    <BirthdayBoardSession v-if="isBoard" :host-token="hostToken" :theme-id="themeId" :definition="boardDefinition" :source-id="boardSourceId" />
+    <div v-if="offerTest && !testRoom" class="test-links">
+      <a class="btn btn-ghost" :href="`/host/playlist/${boardSourceId}?test=1`">Entwicklungstestraum öffnen</a>
+      <a class="btn btn-ghost" :href="`/host/playlist/${boardSourceId}?test=1&images=1`">Testraum mit Originalbildern öffnen</a>
+    </div>
+    <BirthdayBoardSession v-if="isBoard" :test-room="testRoom" :test-images="testImages" :host-token="hostToken" :theme-id="themeId" :definition="boardDefinition" :source-id="boardSourceId" :media-urls="boardMediaUrls" />
     <div v-else-if="idx === -1" class="setup">
       <h1>Build your session</h1>
       <p class="lead">Pick the games to play back to back. Everyone joins once and stays for the whole night.</p>
@@ -273,6 +282,11 @@ function newBoardShow() {
 </template>
 
 <style scoped>
+:global(body:has(.birthday-desktop)) { background:#0d1016 }
+.birthday-host-control { max-width:1420px; padding-block-start:12px }
+.test-links { display:flex; flex-wrap:wrap; gap:8px }
+.birthday-host-control :deep(.stage-bar) { margin-bottom:10px }
+.birthday-host-control .bar-right .btn { min-height:38px; padding-block:6px }
 .home-link { display: inline-flex; align-items: center; border-radius: 10px; }
 .home-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 .bar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -339,4 +353,6 @@ function newBoardShow() {
 .sb-rank { font-weight: 800; color: var(--ink-soft); }
 .sb-name { font-family: var(--font-display); font-weight: 800; font-size: clamp(18px, 2.4vw, 24px); overflow-wrap: anywhere; }
 .sb-pts { font-weight: 800; font-size: clamp(20px, 2.6vw, 28px); color: var(--c5); }
+@media(max-width:700px) { .newroom { min-height:44px; }.bar-right { min-width:0; }.session-bar .btn { max-width:100%; white-space:normal; }.save-input { min-width:0; width:100%; }.birthday-session :deep(.btn) { max-width:100%; white-space:normal; min-height:44px; overflow-wrap:anywhere; } }
 </style>
+<style src="../assets/birthday-desktop.css"></style>

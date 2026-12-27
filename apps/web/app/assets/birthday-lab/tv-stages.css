@@ -1,0 +1,640 @@
+.design-lab {
+  --lab-editor-ink: #edf2ff;
+  --lab-editor: #0c111d;
+  --lab-editor-line: #31415b;
+  --lab-gap: clamp(12px, 1.65vw, 26px);
+  --tv-width: 1440px;
+  --tv-corner: 6px;
+  --tv-reveal-duration: .42s;
+}
+
+.lab-toolbar .lab-brand strong { color: #a7bcdc }
+.lab-toolbar .lab-nav a:hover { background: #222f47 }
+.lab-toolbar .lab-nav a[aria-current] {
+  background: #edf2ff;
+  border-color: #edf2ff;
+  color: #0c111d;
+}
+
+.lab-stage {
+  align-content: center;
+  padding: clamp(18px, 3.2vh, 38px) max(var(--lab-space), calc((100% - var(--tv-width)) / 2));
+  background:
+    linear-gradient(180deg, #03061114, #05091925 62%, #030611a0),
+    var(--tv-studio) center center / cover no-repeat,
+    var(--lab-ground);
+}
+.lab-title, .lab-fighter-stage .fighter-picker h1 {
+  font-size: clamp(2.9rem, 6vw, 6rem);
+  letter-spacing: -.025em;
+  line-height: .96;
+}
+.lab-heading p {
+  margin-top: 10px;
+  font: 800 clamp(1.35rem, 2.5vw, 2.45rem)/1.07 var(--lab-condensed);
+}
+.lab-board { --lab-tile-gap: 9px }
+.lab-board li { display: grid; min-width: 0 }
+.lab-field {
+  min-height: clamp(78px, 11vh, 120px);
+  border-radius: var(--tv-corner);
+  letter-spacing: .01em;
+  text-wrap: balance;
+}
+.lab-field[aria-pressed="true"], .lab-answer[aria-pressed="true"] { border-color: var(--lab-focus) }
+.lab-field-done small {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  font-size: clamp(.7rem,1.15vw,1.17rem);
+  text-decoration: none;
+}
+.lab-field-done small::before {
+  width: .56em;
+  height: .56em;
+  border: 1px solid currentColor;
+  background: currentColor;
+  content: "";
+}
+.lab-field:not([aria-pressed="true"]):hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--lab-line) 68%, var(--lab-tile-ink));
+}
+.lab-field small { overflow-wrap: normal }
+.lab-turn .birthday-portrait img { border-radius: 3px }
+.lab-turn small, .lab-scoreboard h2, .lab-quiz-progress li small {
+  color: var(--tv-secondary, var(--lab-ink));
+}
+.lab-button {
+  border-color: var(--lab-select);
+  border-radius: var(--tv-corner);
+}
+.lab-button-secondary, .lab-button:disabled { border-color: var(--lab-line) }
+
+.lab-scoreboard {
+  grid-area: score;
+  min-width: 0;
+  background: var(--tv-score-ground);
+  border: 1px solid var(--lab-line);
+}
+.lab-scoreboard h2 {
+  padding: 8px 12px 5px;
+  font: 800 clamp(1rem, 1.6vw, 1.45rem)/1 var(--lab-condensed);
+  letter-spacing: .085em;
+  text-transform: uppercase;
+}
+.lab-scoreboard ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.lab-scoreboard li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+  padding: 7px 12px;
+}
+.lab-rank { display: none; font: 800 1.25rem/1 var(--lab-condensed) }
+.lab-scoreboard .birthday-identity, .lab-quiz-progress .birthday-identity {
+  font: 800 clamp(1.1rem, 1.85vw, 1.7rem)/1 var(--lab-condensed);
+}
+.lab-scoreboard .birthday-portrait, .lab-quiz-progress .birthday-portrait, .lab-roster .birthday-portrait {
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+}
+.lab-scoreboard .birthday-portrait img, .lab-quiz-progress .birthday-portrait img, .lab-roster .birthday-portrait img {
+  border-radius: 3px;
+}
+.lab-score {
+  min-width: 2ch;
+  margin-left: auto;
+  color: var(--tv-score);
+  font: 800 clamp(1.7rem, 3vw, 3.15rem)/.87 var(--tv-number-face,var(--lab-condensed));
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.lab-fighter-stage {
+  grid-template-columns: minmax(0,1.4fr) minmax(200px,.55fr);
+  grid-template-areas: "fighters portrait";
+}
+.lab-fighter-stage .fighter-picker {
+  --fighter-radius: var(--tv-corner);
+  --fighter-width: 20%;
+  --fighter-gap: clamp(4px,.6vw,10px);
+}
+.lab-fighter-stage .fighter-actions button { border-radius: var(--tv-corner) }
+.lab-fighter-stage .fighter-picker .fighter-owner {
+  padding: 6px 4px;
+  font: 800 clamp(.82rem, 1.45vw, 1.38rem)/1.02 var(--lab-condensed);
+}
+.lab-portrait-feature { align-self: center }
+.lab-portrait-art { min-height: clamp(165px,17vw,310px) }
+.lab-portrait-art::before { inset: 14% 5% 0 }
+.lab-portrait-art .birthday-portrait { max-width: 310px }
+.lab-portrait-art .birthday-portrait img { border-radius: 0 }
+.lab-portrait-caption { border: 1px solid var(--lab-line) }
+.lab-join {
+  border: 1px solid var(--lab-line);
+  border-radius: var(--tv-corner);
+  color: var(--lab-ink);
+}
+.lab-join .qr { background: #fff; padding: 8px }
+.lab-join small { display: block; margin-top: 5px; font-size: .86rem }
+.lab-roster li { border: 1px solid var(--lab-line); border-radius: var(--tv-corner); }
+.lab-ready { color: var(--tv-secondary); font-size: clamp(.85rem, 1.35vw, 1.25rem); }
+.lab-ready-on { color: var(--tv-ready); }
+.lab-quiz-heading { align-items: center }
+.lab-clock { border-radius: var(--tv-corner) }
+.lab-question { min-height: clamp(128px, 25vh, 265px); border: 1px solid var(--lab-line); border-radius: var(--tv-corner); }
+.lab-question h2 { max-width: 27ch; }
+.lab-dice { min-height: clamp(76px,13vw,156px) }
+.lab-answer { border-radius: var(--tv-corner); }
+.lab-answer small { font-size: clamp(.7rem,1.4vw,1.18rem) }
+.lab-quiz-progress { border: 1px solid var(--lab-line); align-self: stretch }
+.lab-quiz-progress li {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "identity score" "status score";
+  align-items: center;
+  padding: 3px 4px;
+}
+.lab-quiz-progress li .birthday-identity { grid-area: identity }
+.lab-quiz-progress li small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  grid-area: status;
+  font-size: clamp(.74rem,1vw,.94rem);
+}
+.lab-quiz-progress li small::before {
+  width: .5em;
+  height: .5em;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  content: "";
+}
+.lab-quiz-progress li .lab-score { grid-area: score; font-size: clamp(1.6rem,2.4vw,2.7rem) }
+.lab-quiz-progress li .lab-answer-sent { color: var(--tv-ready); text-decoration: none }
+.lab-quiz-progress li .lab-answer-sent::before { background: currentColor }
+.lab-reveal {
+  animation: var(--tv-reveal) var(--tv-reveal-duration) cubic-bezier(.16,1,.3,1) both;
+  border-radius: var(--tv-corner);
+}
+.lab-confirmed { border-radius: var(--tv-corner) }
+
+/* A · a gold scoreboard bridge over a broadcast selection wall. */
+.lab-variant-a {
+  --tv-studio: url("./stages/classic.webp");
+  --lab-ground: #080e22;
+  --lab-ink: #fff5da;
+  --lab-panel: #111f3d;
+  --lab-panel-ink: #fff5da;
+  --lab-tile: linear-gradient(175deg, #203e74, #111b38 82%);
+  --lab-tile-ink: #fff7e2;
+  --lab-line: #99784b;
+  --lab-select: #ffce63;
+  --lab-select-ink: #251606;
+  --lab-title-ink: #fff0c4;
+  --lab-done: #131726;
+  --lab-done-line: #534b43;
+  --lab-done-ink: #d3cad2;
+  --lab-focus: #ffe3a2;
+  --lab-title-face: var(--lab-condensed);
+  --lab-title-weight: 800;
+  --lab-portrait-burst: #b0823048;
+  --tv-secondary: #e6d4b8;
+  --tv-score-ground: linear-gradient(100deg,#152b55,#141c35 53%,#3b1725);
+  --tv-score: #ffdf87;
+  --tv-ready: #bce7a6;
+  --tv-reveal: classic-reveal;
+  --tv-corner: 8px;
+}
+.lab-variant-a .lab-heading { text-align: center }
+.lab-variant-a .lab-title, .lab-variant-a .fighter-picker h1 {
+  text-shadow: 0 4px 0 #63431d, 0 7px 16px #020415;
+}
+.lab-variant-a .lab-board-stage { grid-template-areas:"heading" "score" "board" "operator" }
+.lab-variant-a .lab-scoreboard { border: 1px solid #c09a5e; border-top: 3px solid #e8ba72 }
+.lab-variant-a .lab-scoreboard li:not(:first-child) { border-left: 1px solid #a68b654d }
+.lab-variant-a .lab-board { background:#080c1dbf; padding: 5px; }
+.lab-variant-a .lab-field[aria-pressed="true"] {
+  background: linear-gradient(180deg,#ffe39a,#ffce63 48%,#dda741);
+  border-color: #fff0bf;
+}
+.lab-variant-a .lab-board-operator {
+  border-block: 1px solid #ad8b59;
+  background: linear-gradient(90deg, #17294b, #121b31 60%, #2f1825);
+  padding: 8px 18px;
+}
+.lab-variant-a .lab-fighter-stage .fighter-picker h1 { margin-bottom: 4px }
+.lab-variant-a .lab-portrait-caption, .lab-variant-a .lab-join { background: #1b2743 }
+.lab-variant-a .lab-lobby-stage {
+  grid-template-columns: minmax(0,1fr) minmax(210px,.43fr);
+  grid-template-areas: "heading heading" "roster join";
+}
+.lab-variant-a .lab-roster li { background: linear-gradient(180deg, #223a62, #15233e); }
+.lab-variant-a .lab-roster li:nth-child(even) { background: linear-gradient(180deg, #482639, #261e33); }
+:is(.lab-variant-a, .lab-variant-b) .lab-quiz-stage {
+  grid-template-columns: minmax(0,1fr) minmax(272px,.32fr);
+  grid-template-areas: "heading heading" "question progress" "responses progress" "commands progress";
+}
+:is(.lab-variant-a, .lab-variant-b) .lab-quiz-progress ul { grid-template-columns: minmax(0, 1fr); gap: 7px }
+.lab-variant-a .lab-quiz-progress li { border-bottom: 1px solid #ac925c52; }
+@keyframes classic-reveal {
+  from { opacity:.28; transform:translateY(12px); }
+  to { opacity:1; transform:none; }
+}
+
+/* B · a vertical leaderboard and an asymmetric sports-broadcast frame. */
+:is(.lab-variant-b, .lab-variant-b .lab-question, .lab-variant-b .lab-answer, .lab-quiz-notification) {
+  --tv-gold: linear-gradient(175deg,
+    color-mix(in srgb, #ffe7a6 var(--tv-gold-opacity), transparent) 0 42%,
+    color-mix(in srgb, #ffd074 var(--tv-gold-opacity), transparent) 43%,
+    color-mix(in srgb, #efa947 var(--tv-gold-opacity), transparent));
+}
+.lab-variant-b {
+  --tv-studio: url("./stages/competition-stage.png");
+  --tv-gold-opacity: 86%;
+  --tv-width: 1180px;
+  --lab-ground: #17192f;
+  --lab-ink: #f0f5ff;
+  --lab-panel: var(--tv-gold);
+  --lab-panel-ink: #332208;
+  --lab-tile: var(--tv-gold);
+  --lab-tile-ink: #211605;
+  --lab-line: #a76d26;
+  --lab-select: #ffe297;
+  --lab-select-ink: #231a0a;
+  --lab-title-ink: #f4f7ff;
+  --lab-done: #19233a;
+  --lab-done-line: #526487;
+  --lab-done-ink: #bfcee7;
+  --lab-focus: #ffe6a3;
+  --lab-title-face: var(--lab-condensed);
+  --lab-title-weight: 800;
+  --lab-portrait-burst: #3e4c9e;
+  --tv-score-ground: var(--tv-gold);
+  --tv-secondary: #5b3b0f;
+  --tv-score: #412600;
+  --tv-ready: #285534;
+  --tv-number-face: ui-monospace, monospace;
+  --tv-reveal: competition-reveal;
+  --tv-corner: 0;
+}
+.design-lab.lab-variant-b .lab-stage {
+  padding-block-start: max(15vw, 32px);
+  background:
+    linear-gradient(180deg, transparent 65%, var(--lab-ground)) top center / 100% 56.25vw no-repeat,
+    var(--tv-studio) top center / 100% auto no-repeat,
+    var(--lab-ground);
+}
+.lab-variant-b :is(.lab-title, .lab-fighter-stage .fighter-picker h1) {
+  width: fit-content;
+  max-width: 100%;
+  padding: .18em .48em .24em;
+  border: 2px solid #ffe8a0;
+  border-radius: .65em;
+  background: var(--tv-gold);
+  color: #1a1207;
+  font-size: clamp(2rem, 4.3vw, 4.8rem);
+  line-height: .92;
+  letter-spacing: -.025em;
+  -webkit-text-stroke: .022em currentColor;
+  overflow-wrap: anywhere;
+}
+.lab-variant-b #lab-lobby-title span { display: block }
+.lab-variant-b #lab-lobby-title span:first-child {
+  font-size: .72em;
+  letter-spacing: .01em;
+}
+.lab-variant-b .lab-board-stage {
+  grid-template-columns: minmax(210px,.28fr) minmax(0,.63fr) minmax(0,.42fr);
+  grid-template-areas: "score heading operator" "score board board";
+}
+.lab-variant-b .lab-board-stage .lab-heading { align-self: center }
+.lab-variant-b .lab-scoreboard { align-self: start; border-radius: 12px; color: var(--lab-panel-ink) }
+.lab-variant-b .lab-scoreboard h2 { padding: 14px 15px 11px }
+.lab-variant-b .lab-scoreboard ol { grid-template-columns: minmax(0,1fr) }
+.lab-variant-b .lab-scoreboard li { padding: 14px 12px; border-top: 1px solid var(--lab-line) }
+.lab-variant-b .lab-rank { display: block; color: var(--tv-secondary) }
+.lab-variant-b .lab-score { font-size: clamp(1.3rem, 2.5vw, 2.7rem) }
+.lab-variant-b .lab-board-operator {
+  align-self: center;
+  border: 1px solid var(--lab-line);
+  border-radius: 12px;
+  gap: 6px 12px;
+  padding: 6px 10px;
+  background: var(--lab-panel);
+  color: var(--lab-panel-ink);
+}
+.lab-variant-b .lab-button { border-radius: 100vmax }
+.lab-variant-b .lab-field { text-transform: none; border-radius: 14px; box-shadow: inset 0 2px 0 #fff0b5 }
+.lab-variant-b .lab-field[aria-pressed="true"] { box-shadow: inset 0 -4px 0 #b78329 }
+.lab-variant-b .lab-fighter-stage {
+  grid-template-columns: minmax(215px,.40fr) minmax(0,1fr);
+  grid-template-areas: "portrait fighters";
+}
+.lab-variant-b .lab-portrait-feature {
+  background: var(--lab-panel);
+  color: var(--lab-panel-ink);
+  padding: 12px;
+  border-radius: 16px;
+}
+.lab-variant-b .lab-portrait-art::before { inset: 8% 2% 2%; }
+.lab-variant-b .lab-portrait-art .birthday-portrait { max-width: 275px }
+.lab-variant-b .lab-lobby-stage {
+  grid-template-columns: minmax(0,1fr) minmax(205px,.38fr);
+  grid-template-areas: "heading join" "roster join";
+}
+.lab-variant-b .lab-roster ul { grid-template-columns: minmax(0,1fr); gap: 4px }
+.lab-variant-b .lab-roster li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 15px;
+}
+.lab-variant-b .lab-roster .birthday-portrait { width: 52px; height: 52px }
+.lab-variant-b .lab-roster .ava { max-width: 100%; max-height: 100% }
+.lab-variant-b .lab-quiz-heading { padding-bottom: 9px }
+.lab-variant-b .lab-clock { border-radius: 100vmax; background: var(--tv-gold) }
+.lab-variant-b .lab-question {
+  --tv-gold-opacity: 96%;
+  border: 2px solid #ffe6a0;
+  border-radius: clamp(24px, 4vw, 58px);
+  background: var(--tv-gold);
+}
+.lab-variant-b .lab-question h2 {
+  font: 800 clamp(1.4rem, 3.5vw, 3.5rem)/1.03 var(--lab-condensed);
+  letter-spacing: -.01em;
+}
+.lab-variant-b .lab-question-image { grid-template-columns: minmax(0,1fr) minmax(80px,.27fr) }
+.lab-variant-b .lab-answer {
+  --tv-gold-opacity: 95%;
+  min-height: clamp(47px, 6.6vh, 73px);
+  padding-inline: clamp(8px, 1.4vw, 20px);
+  border-color: #ffe294;
+  border-radius: 100vmax;
+  background: var(--tv-gold);
+  color: #211605;
+  font: 800 clamp(1.15rem, 2.4vw, 2.35rem)/1.05 var(--lab-condensed);
+}
+.lab-variant-b .lab-answer > strong { font-weight: inherit }
+.lab-variant-b .lab-answer > span {
+  border-radius: 50%;
+  background: var(--lab-select-ink);
+  color: #ffe19a;
+}
+.lab-variant-b .lab-answer:hover:not(:disabled) {
+  background: #ffe6a3;
+}
+.lab-variant-b .lab-answer[aria-pressed="true"] {
+  background: #fff1c4;
+  box-shadow: inset 0 0 0 2px #805313;
+}
+.lab-variant-b .lab-answer.lab-answer-correct {
+  background: #dcf7ab;
+  border-color: #82a84a;
+  box-shadow: none;
+}
+.lab-variant-b :is(.lab-confirmed, .lab-reveal) {
+  background: var(--tv-gold);
+  border-radius: 16px;
+}
+.lab-quiz-notifications {
+  grid-area: progress;
+  align-self: start;
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.lab-quiz-notification-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lab-quiz-notification {
+  --tv-gold-opacity: 73%;
+  max-width: 100%;
+  padding: 6px 12px;
+  border: 1px solid #ffe19a80;
+  border-radius: 12px;
+  background: var(--tv-gold);
+  color: #1a1207;
+  font: 400 .9rem/1.2 var(--lab-display);
+  overflow-wrap: anywhere;
+}
+.lab-notification-enter-active { transition: opacity .2s ease-out, transform .2s ease-out }
+.lab-notification-enter-from { opacity: 0; transform: translateY(6px) scale(.96) }
+@media (prefers-reduced-motion: reduce) {
+  .lab-notification-enter-active { transition: none }
+}
+@keyframes competition-reveal {
+  from { clip-path: inset(0 100% 0 0) }
+  to { clip-path: inset(0) }
+}
+
+/* C · the play wall and HUD share a thick, game-like casing. */
+.lab-variant-c {
+  --tv-studio: url("./stages/videogame.webp");
+  --tv-width: 1420px;
+  --lab-ground: #101039;
+  --lab-ink: #f4efff;
+  --lab-panel: #24225a;
+  --lab-panel-ink: #f4efff;
+  --lab-tile: linear-gradient(154deg,#3b387c,#231e51);
+  --lab-tile-ink: #faf4ff;
+  --lab-line: #8b81d8;
+  --lab-select: #cee970;
+  --lab-select-ink: #1b2508;
+  --lab-title-ink: #edfbff;
+  --lab-done: #1c1b42;
+  --lab-done-line: #56527f;
+  --lab-done-ink: #cdc9e8;
+  --lab-focus: #daf9ff;
+  --lab-title-face: var(--lab-display);
+  --lab-title-weight: 400;
+  --lab-portrait-burst: #5044a9;
+  --tv-score-ground: #211d4d;
+  --tv-secondary: #e0d9fa;
+  --tv-score: #def898;
+  --tv-ready: #dcf79e;
+  --tv-reveal: game-reveal;
+  --tv-reveal-duration: .36s;
+}
+.lab-variant-c :is(.lab-title,.fighter-picker h1) {
+  text-shadow: 0 4px #434b96, 0 7px #20194e;
+  font-size: clamp(2.5rem,5vw,5.6rem);
+}
+.lab-variant-c .lab-heading { text-align:center }
+.lab-variant-c .lab-board-stage {
+  grid-template-columns: minmax(0,1fr) minmax(224px,.3fr);
+  grid-template-areas: "heading heading" "board score" "board operator";
+}
+.lab-variant-c .lab-board {
+  padding: 9px;
+  background: #161439;
+  border: 2px solid #9a8bdf;
+  box-shadow: inset 0 0 0 3px #4e4589;
+}
+.lab-variant-c .lab-field {
+  border-radius: 5px 16px 5px 5px;
+  border-color: #7771ba;
+  box-shadow: inset 0 -5px 0 #120e3838, inset 0 2px 0 #bdcfff38;
+}
+.lab-variant-c .lab-field[aria-pressed="true"] { border-color:#efffc6; box-shadow:inset 0 -4px #647d29 }
+.lab-variant-c .lab-field-done { border-color:var(--lab-done-line); box-shadow:none }
+.lab-variant-c .lab-scoreboard { border:2px solid #a59be4 }
+.lab-variant-c .lab-scoreboard h2 { color:#f4efff; background:#494079; padding:9px 12px }
+.lab-variant-c .lab-scoreboard ol { grid-template-columns:minmax(0,1fr); gap:3px; padding:5px }
+.lab-variant-c .lab-scoreboard li { background:#31295f; padding:5px 7px }
+.lab-variant-c .lab-scoreboard li .birthday-portrait { width:36px; height:36px }
+.lab-variant-c .lab-scoreboard li .ava { max-width:100%; max-height:100% }
+.lab-variant-c .lab-board-operator {
+  flex-direction:column;
+  justify-content:center;
+  text-align:center;
+  background:#242451;
+  border:2px solid #7771b6;
+  padding:8px;
+}
+.lab-variant-c .lab-board-action { justify-content:center }
+.lab-variant-c .lab-fighter-stage {
+  grid-template-columns: minmax(0, min(1120px,100%));
+  grid-template-areas: "portrait" "fighters";
+  justify-content: center;
+  text-align: center;
+}
+.lab-variant-c .lab-portrait-feature {
+  grid-template-columns: minmax(80px,120px) minmax(0,1fr);
+  width: min(100%,360px);
+  margin-inline: auto;
+  background: #222452;
+  border: 2px solid #9385d9;
+}
+.lab-variant-c .lab-portrait-art { min-height:0 }
+.lab-variant-c .lab-portrait-art .birthday-portrait { width:100% }
+.lab-variant-c .lab-portrait-art::before { content:none }
+.lab-variant-c .lab-portrait-caption { height:100%; align-content:center; border:0 }
+.lab-variant-c .fighter-actions { justify-content:center }
+.lab-variant-c .lab-lobby-stage { grid-template-areas:"heading" "join" "roster"; justify-items:center; }
+.lab-variant-c .lab-join { grid-template-columns:160px minmax(0,1fr); text-align:left; align-items:center; justify-items:start; gap:18px }
+.lab-variant-c .lab-join .qr { width:160px }
+.lab-variant-c .lab-roster { width:min(100%,1040px); text-align:center }
+.lab-variant-c .lab-roster ul { grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px }
+.lab-variant-c .lab-roster li { justify-items:center; background:#232552 }
+.lab-variant-c .lab-roster .birthday-identity { display:grid; justify-items:center }
+.lab-variant-c .lab-quiz-stage { grid-template-areas:"heading" "question" "responses" "progress" "commands" }
+.lab-variant-c .lab-quiz-heading { border-bottom:2px solid #a29fde; padding-bottom:8px }
+.lab-variant-c .lab-question { min-height:clamp(120px,24vh,224px) }
+.lab-variant-c .lab-answers { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.lab-variant-c .lab-quiz-progress ul { grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px }
+.lab-variant-c .lab-reveal { animation-timing-function:steps(7,end) }
+@keyframes game-reveal {
+  from { clip-path:inset(48% 0); }
+  to { clip-path:inset(0); }
+}
+
+@media (max-width: 850px) {
+  .design-lab { --lab-space:12px; --lab-gap:11px }
+  .lab-toolbar { gap:3px 8px }
+  .lab-brand { flex-basis:100%; padding:2px 0 }
+  .lab-scenes { margin-left:0 }
+  .lab-nav a { padding-inline:7px }
+  .design-lab .lab-stage {
+    align-content:start;
+    padding:13px var(--lab-space) 18px;
+    min-height:calc(100dvh - 130px);
+    overflow:visible;
+    background:
+      linear-gradient(180deg,#03061133,#03061154 44%,var(--lab-ground)),
+      var(--tv-studio) center top / auto 680px no-repeat,
+      var(--lab-ground);
+  }
+  .design-lab :is(.lab-title,.fighter-picker h1) { font-size:clamp(2rem,8.2vw,3.8rem) }
+  .lab-heading p { font-size:1.28rem; margin-top:6px }
+  .design-lab .lab-board-stage {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"heading" "operator" "board" "score";
+  }
+  .design-lab .lab-board-operator { flex-direction:row; gap:5px; padding:5px; justify-content:space-between; }
+  .lab-turn { gap:6px; text-align:left }
+  .lab-turn .birthday-portrait { width:40px; height:40px }
+  .lab-turn small { font-size:.72rem }
+  .lab-turn strong { font-size:1.66rem }
+  .lab-board-action p { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .lab-board-action .lab-button { font-size:.8rem; padding-inline:6px }
+  .design-lab .lab-board { --lab-tile-gap:4px; padding:3px }
+  .lab-field {
+    padding:4px 3px;
+    min-height:clamp(63px,18.75vw,94px);
+    font-size:clamp(.85rem,4.2vw,1.45rem);
+    border-radius:4px;
+    hyphens:auto;
+  }
+  .lab-field small { font-size:clamp(.6rem,2.47vw,.8rem) }
+  .lab-variant-c .lab-field { border-radius:3px 9px 3px 3px }
+  .design-lab .lab-scoreboard ol { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0; padding:0 }
+  .design-lab .lab-scoreboard li { padding:5px 7px }
+  .design-lab .lab-scoreboard h2 { padding:6px 7px; font-size:1rem }
+  .lab-scoreboard .birthday-portrait { width:32px; height:32px }
+  .lab-variant-c .lab-scoreboard .birthday-portrait { width:32px; height:32px }
+  .lab-variant-b .lab-rank { font-size:.92rem }
+  .design-lab .lab-fighter-stage {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"fighters" "portrait";
+  }
+  .lab-fighter-stage .fighter-picker { padding:0; }
+  .lab-fighter-stage .fighter-actions button { padding:5px 8px; font-size:.8rem }
+  .design-lab .lab-portrait-feature {
+    display:grid;
+    grid-template-columns:70px minmax(0,1fr);
+    gap:0;
+    padding:0;
+    width:100%;
+    text-align:left;
+  }
+  .design-lab .lab-portrait-art { min-height:0 }
+  .design-lab .lab-portrait-art .birthday-portrait { width:100%; max-width:70px }
+  .design-lab .lab-portrait-caption { justify-content:flex-start; align-content:center; border:1px solid var(--lab-line) }
+  .design-lab .lab-lobby-stage {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"heading" "join" "roster";
+    justify-items:stretch;
+  }
+  .design-lab .lab-join { grid-template-columns:108px minmax(0,1fr); align-items:center; justify-items:start; padding:8px; gap:11px; text-align:left }
+  .design-lab .lab-join .qr { width:108px; padding:6px }
+  .lab-join strong { font-size:clamp(2.2rem,8vw,3.8rem) }
+  .lab-join small { font-size:.78rem }
+  .lab-variant-c .lab-roster ul { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .lab-roster li, .lab-variant-b .lab-roster li { padding:5px 7px }
+  .lab-roster li .birthday-portrait, .lab-variant-b .lab-roster li .birthday-portrait { width:42px; height:42px }
+  .lab-roster .ava, .lab-quiz-progress .ava, .lab-scoreboard .ava { max-width:100%; max-height:100%; font-size:1rem !important }
+  .design-lab .lab-quiz-stage {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"heading" "question" "responses" "commands" "progress";
+  }
+  .lab-quiz-heading { gap:7px }
+  .lab-clock { padding:5px 10px }
+  .design-lab .lab-question-image { grid-template-columns:minmax(0,1fr) clamp(73px,24vw,114px) }
+  .design-lab .lab-question { padding:11px; min-height:0 }
+  .lab-question h2 { font-size:clamp(1.4rem,5.8vw,2rem) }
+  .design-lab .lab-answers { grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px }
+  .lab-answer { min-height:45px; padding:4px; gap:5px; font-size:1.28rem }
+  .lab-answer small { font-size:.64rem }
+  .lab-quiz-commands .lab-button { flex:1 1 101px; padding-inline:5px; font-size:.75rem }
+  .lab-quiz-progress { padding:6px }
+  .design-lab .lab-quiz-progress ul { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin-top:5px }
+  .lab-quiz-progress li .birthday-portrait { width:32px; height:32px }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-reveal { animation:none }
+}

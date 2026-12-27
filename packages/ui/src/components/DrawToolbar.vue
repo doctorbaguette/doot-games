@@ -110,4 +110,9 @@ const SIZES = [
 .spacer {
   flex: 1;
 }
+@media(max-width:700px) {
+  .swatches { display:grid; grid-template-columns:repeat(4,44px); gap:7px; }
+  .swatch { width:44px; height:44px; }
+  .sizebtn,.toolbtn { min-height:44px; min-width:44px; font-size:15px; }
+}
 </style>

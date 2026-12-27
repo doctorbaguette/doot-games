@@ -12,7 +12,7 @@ import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { type Client, createClient } from '@libsql/client'
 import { drizzle, type LibSQLDatabase } from 'drizzle-orm/libsql'
-import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { blob, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import { ensurePlaylistBoardColumn } from './playlist-board-migration'
 
 // Accounts/sessions are owned by better-auth (its own tables); this store holds
@@ -98,6 +98,19 @@ export const playlists = sqliteTable('playlists', {
   updatedAt: integer('updated_at').notNull(),
 })
 
+/** Private reusable raster images. Bytes live beside their references in the
+ * existing local database, which is excluded from Git by .gitignore. */
+export const mediaAssets = sqliteTable('media_assets', {
+  id: text('id').primaryKey(),
+  ownerId: text('owner_id').notNull(),
+  readToken: text('read_token').notNull(),
+  name: text('name').notNull(),
+  contentType: text('content_type').notNull(),
+  byteSize: integer('byte_size').notNull(),
+  data: blob('data', { mode: 'buffer' }).notNull(),
+  createdAt: integer('created_at').notNull(),
+})
+
 /** A user's bookmark ("save") of a game, so they can find it again. One row per
  *  (user, game); the user id is better-auth's account id. */
 export const bookmarks = sqliteTable(
@@ -169,6 +182,12 @@ export function databaseUrl(): string {
 let initPromise: Promise<LibSQLDatabase> | null = null
 
 async function ensureSchema(c: Client): Promise<void> {
+  await c.execute(`CREATE TABLE IF NOT EXISTS media_assets (
+    id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, read_token TEXT NOT NULL,
+    name TEXT NOT NULL, content_type TEXT NOT NULL, byte_size INTEGER NOT NULL,
+    data BLOB NOT NULL, created_at INTEGER NOT NULL
+  )`)
+  await c.execute('CREATE INDEX IF NOT EXISTS media_owner_idx ON media_assets(owner_id)')
   await c.execute(`
     CREATE TABLE IF NOT EXISTS games (
       id TEXT PRIMARY KEY,

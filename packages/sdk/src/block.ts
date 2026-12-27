@@ -30,6 +30,8 @@ export interface BlockResultsContext<Content = unknown, Input = unknown> {
   inputsFor: (index: number) => Map<string, Input>
   /** The answer key for a round (the host holds these privately). */
   answerFor: (index: number) => unknown
+  /** The published reveal, for blocks that freeze their scored inputs at reveal. */
+  revealFor?: (index: number) => unknown
   players: ScorePlayer[]
   /** The game's round groups (sections). A block reads these to honor a group's
    *  `combineRatings` (roll its rate rounds into one combined ranking). Absent when
@@ -115,6 +117,7 @@ export interface AssignedContent<Content = unknown> {
 
 /** What a block's `revealSummary` receives to build a public per-round payload. */
 export interface RevealContext<Content = unknown, Input = unknown> {
+  index?: number
   content: Content
   inputs: Map<string, Input>
   answer: unknown
@@ -171,6 +174,10 @@ export interface RoundBlock<Content = unknown, Input = unknown> {
    *  and submit through the standard round input so the normal aggregate still scores
    *  it. Such a block sets `timerOf` to null so the engine never auto-locks under it. */
   solo?: boolean
+  /** Use the block?s phone UI and keep timed betting/input open for revisions. */
+  ownTimedInput?: boolean
+  /** Use the published reveal as the scored snapshot, including after host refresh. */
+  scoreFromReveal?: boolean
   /** One round's content. The editor auto-forms from this (image fields get
    *  an uploader with preview). */
   contentSchema: z.ZodType<Content>
@@ -187,6 +194,8 @@ export interface RoundBlock<Content = unknown, Input = unknown> {
   PlayerInput: Component
   /** Big screen. Props: `{ content, inputs: Map, state, answer }`. */
   HostDisplay: Component
+  /** Passive display of public content and reveal. Props: { content, state, reveal }. */
+  Presentation?: Component
 
   /** Aggregate this kind's rounds into a results fragment. Pure and testable. */
   aggregate?: (ctx: BlockResultsContext<Content, Input>) => ResultsFragment

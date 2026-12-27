@@ -315,7 +315,7 @@ function maybeAutoLock() {
   // state resets it at each beat, so the high-water only ever spans one open round.
   const tally = roundTally.value
   autoAdvanceState.value = trackExpected(autoAdvanceState.value, `${index.value}:${state.value}`, tally)
-  if (isSolo.value) return // a solo block drives its own advancement
+  if (isSolo.value || block.value?.ownTimedInput) return
   if (state.value !== 'open') return
   if (!autoAdvance.value) return
   const inputs = room.inputsFor(index.value)
@@ -360,6 +360,7 @@ function scoreInputs(): { effectiveCfg: GameComposition; ctx: ScoreGameContext }
       inputsFor: (i) => room.inputsFor(i) as Map<string, unknown>,
       players,
       answerKeys,
+      revealFor: room.roundRevealFor,
       audienceVotesFor: useCrowd ? (i) => room.audienceVotesFor(i) as Map<string, unknown> : undefined,
     },
   }
@@ -480,7 +481,7 @@ function startVote() {
 watch(
   [index, state, isDisplay, hasTimer],
   () => {
-    if (state.value !== 'ready' || !room.host.can('open')) return
+    if (state.value !== 'ready' || !room.host.can('open') || block.value?.ownTimedInput) return
     if (isDisplay.value || !hasTimer.value) room.host.openVoting()
   },
   { immediate: true },
@@ -922,24 +923,26 @@ watch(
       <DButton v-if="isDisplay" variant="primary" size="lg" @click="advanceDisplay()">
         {{ isLast ? 'Final results' : 'Next →' }}
       </DButton>
-      <DButton v-else-if="room.host.can('open')" variant="primary" size="lg" @click="room.host.openVoting()">
-        {{ isMakeRound ? 'Collect answers' : 'Open voting' }}
+      <DButton v-else-if="room.host.can('open')" variant="primary" size="lg" :disabled="block.kind === 'star-rating' && content?.correct == null" @click="room.host.openVoting()">
+        {{ block.kind === 'star-rating' ? 'Antwortphase starten' : isMakeRound ? 'Collect answers' : 'Open voting' }}
       </DButton>
       <DButton v-else-if="room.host.can('lock')" @click="room.host.lock()">
-        {{ isMakeRound ? 'Lock answers' : 'Lock voting' }}
+        {{ block.kind === 'star-rating' ? 'Antwortphase beenden' : isMakeRound ? 'Lock answers' : 'Lock voting' }}
       </DButton>
       <!-- Make round: skip the empty reveal, go straight to the vote. -->
       <DButton v-else-if="room.host.can('reveal') && isMakeRound" variant="primary" size="lg" @click="startVote()">
         Start the vote →
       </DButton>
       <DButton v-else-if="room.host.can('reveal')" variant="primary" @click="room.host.reveal()">
-        Reveal
+        {{ block.kind === 'star-rating' ? 'Lösung enthüllen' : 'Reveal' }}
       </DButton>
       <template v-else-if="state === 'reveal'">
         <DButton v-if="!isLast" variant="primary" size="lg" @click="room.host.next()">
-          Next round
+          {{ block.kind === 'star-rating' ? 'Nächster Film' : 'Next round' }}
         </DButton>
-        <DButton v-else variant="primary" size="lg" @click="finish()">Final results</DButton>
+        <DButton v-else variant="primary" size="lg" @click="finish()">
+          {{ sessionMode && room.meta.value?.sessionRunId && block.kind === 'map-attack' ? 'Runde abschließen · zum Board' : block.kind === 'star-rating' ? 'Spiel abschließen' : 'Final results' }}
+        </DButton>
       </template>
     </ControlBar>
   </div>

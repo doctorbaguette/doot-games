@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** Final standings, winner emphasized. Reads the SDK's LeaderboardEntry shape. */
 import { computed } from 'vue'
-import Avatar from './Avatar.vue'
+import BirthdayPlayerIdentity from './BirthdayPlayerIdentity.vue'
 
 interface Entry {
   id?: string
@@ -89,16 +89,10 @@ const isMe = (e: Entry) => !!props.highlight && (e.id === props.highlight || e.n
         :class="{ first: e.hero, crowned: e.leader, me: isMe(e) }"
       >
         <span class="rank">{{ e.leader ? '★' : e.rank }}</span>
-        <Avatar :name="e.name" :id="e.id ?? e.name" :size="e.leader ? 44 : 32" class="av" />
-        <span class="who">
-          <span class="nm">
-            {{ e.name }}
-            <!-- Colour alone must never carry meaning, so the viewer's own row is
-                 labelled as well as tinted. -->
-            <span v-if="isMe(e)" class="you">You</span>
-          </span>
-          <span v-if="e.detail" class="dt">{{ e.detail }}</span>
-        </span>
+        <BirthdayPlayerIdentity class="who" :name="e.name" :id="e.id" :size="e.leader ? 44 : 32" always>
+          <span v-if="isMe(e)" class="you">You</span>
+          <template #detail><span v-if="e.detail" class="dt">{{ e.detail }}</span></template>
+        </BirthdayPlayerIdentity>
         <span class="sc mono">{{ e.score }}</span>
       </li>
     </ol>
@@ -108,11 +102,10 @@ const isMe = (e: Entry) => !!props.highlight && (e.id === props.highlight || e.n
     <ol v-if="pinnedRow" class="lb pinned">
       <li class="lb-row me">
         <span class="rank">{{ pinnedRow.rank }}</span>
-        <Avatar :name="pinnedRow.name" :id="pinnedRow.id ?? pinnedRow.name" :size="32" class="av" />
-        <span class="who">
-          <span class="nm">{{ pinnedRow.name }}<span class="you">You</span></span>
-          <span v-if="pinnedRow.detail" class="dt">{{ pinnedRow.detail }}</span>
-        </span>
+        <BirthdayPlayerIdentity class="who" :name="pinnedRow.name" :id="pinnedRow.id" :size="32" always>
+          <span class="you">You</span>
+          <template #detail><span v-if="pinnedRow.detail" class="dt">{{ pinnedRow.detail }}</span></template>
+        </BirthdayPlayerIdentity>
         <span class="sc mono">{{ pinnedRow.score }}</span>
       </li>
     </ol>
@@ -154,7 +147,7 @@ const isMe = (e: Entry) => !!props.highlight && (e.id === props.highlight || e.n
   padding: 6px 12px;
   gap: 10px;
 }
-.lb.cols .nm {
+.lb.cols :deep(.identity-name) {
   font-size: 16px;
 }
 .lb.cols .sc {
@@ -228,25 +221,20 @@ const isMe = (e: Entry) => !!props.highlight && (e.id === props.highlight || e.n
   color: var(--c1);
   font-size: 30px;
 }
-.av {
-  flex: none;
-}
 .who {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
+  gap:12px;
 }
 /* Full names always show in full (wrapping onto a second line on a narrow phone)
    instead of being cut off with an ellipsis. */
-.nm {
+.who :deep(.identity-name) {
   font-weight: 800;
   font-size: 17px;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
-.lb-row.first .nm {
+.lb-row.first :deep(.identity-name) {
   font-size: 20px;
 }
 .dt {

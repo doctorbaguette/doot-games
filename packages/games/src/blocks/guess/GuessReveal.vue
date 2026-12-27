@@ -10,7 +10,7 @@ import type { GuessContent, GuessInput } from './block'
 const props = defineProps<{
   content: GuessContent
   myInput?: GuessInput | null
-  reveal?: { correctIndex: number; correctLabel: string; revealImage?: string } | null
+  reveal?: { correctIndex: number; correctLabel: string; revealImage?: string; explanation?: string } | null
 }>()
 
 const answered = computed(() => props.myInput?.choice != null)
@@ -50,6 +50,7 @@ const answerImage = computed(() => {
       <img v-if="answerImage" class="answer-img" :src="answerImage" alt="" />
       <p>The answer was <b>{{ answerLabel }}</b><template v-if="answerSublabel"> ({{ answerSublabel }})</template>.</p>
     </template>
+    <p v-if="reveal?.explanation" class="explanation">{{ reveal.explanation }}</p>
   </div>
 </template>
 
@@ -94,6 +95,7 @@ const answerImage = computed(() => {
 .guess-reveal b {
   color: var(--ink);
 }
+.explanation { white-space:pre-wrap; overflow-wrap:anywhere; padding:14px; background:var(--surface-2); border-radius:12px; }
 .answer-img {
   max-width: 100%;
   max-height: 38vh;

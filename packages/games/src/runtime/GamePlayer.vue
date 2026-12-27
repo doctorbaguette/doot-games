@@ -146,7 +146,7 @@ const driverAction = computed<{ type: ControlAction; label: string } | null>(() 
   // A solo block runs its OWN item-by-item show and drives its own lock/reveal; the
   // driver must not lock/reveal it mid-show (that would cut the show short). They only
   // step the round ON once the block has finished and parked it at 'reveal'.
-  if (block.value?.solo) {
+  if (block.value?.solo || block.value?.ownTimedInput) {
     if (state.value !== 'reveal') return null
     return isLast.value ? { type: 'finish', label: 'Final results' } : { type: 'next', label: 'Next round' }
   }
@@ -224,7 +224,7 @@ watch(state, (s, prev) => {
   // collapsed 'reveal'. Skip solo/display blocks (they own their own submit / take
   // no input) and anyone already in or not eligible.
   if (prev !== 'open' || (s !== 'locked' && s !== 'reveal')) return
-  if (isSolo.value || block.value?.display) return
+  if (isSolo.value || block.value?.ownTimedInput || block.value?.display) return
   if (submitted.value || !eligible.value) return
   const pick = pendingPick.value
   const complete =
@@ -334,7 +334,7 @@ function reloadPage() {
     <!-- A solo block (e.g. the item-by-item tier list) owns the whole active player
          view across its own internal phases; it injects the room and submits itself. -->
     <component
-      v-else-if="isSolo && block.PlayerInput && content"
+      v-else-if="(isSolo || block.ownTimedInput) && block.PlayerInput && content"
       :is="block.PlayerInput"
       :content="content"
       :model-value="value"

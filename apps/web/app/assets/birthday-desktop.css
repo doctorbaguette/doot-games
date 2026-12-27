@@ -1,0 +1,15 @@
+.birthday-desktop {
+  color-scheme: dark;
+  --surface: #11151b;
+  --surface-2: #1a222d;
+  --line: #465364;
+  --line-soft: #354252;
+  --ink: #f3f6fb;
+  --ink-soft: #cad3df;
+  --mute: #afbdce;
+  --primary: #ffcf80;
+  --primary-ink: #15191f;
+  --c5: #6be0b2;
+  background: #0d1016;
+  color: var(--ink);
+}

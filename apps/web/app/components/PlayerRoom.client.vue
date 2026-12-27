@@ -7,8 +7,9 @@
 import { createClaspRelay } from '@doot-games/engine'
 import { provideDootRoom, useDootRoom } from '@doot-games/engine/vue'
 import { GamePlayer, getPlugin } from '@doot-games/games'
-import { Avatar, PhoneShell } from '@doot-games/ui'
+import { Avatar, BirthdayPlayerIdentity, PhoneShell } from '@doot-games/ui'
 import { computed, onScopeDispose, ref, watch } from 'vue'
+import { birthdayHasStarted } from '../utils/birthdayBoard'
 
 const props = defineProps<{ room: string; name: string }>()
 const runtime = useRuntimeConfig()
@@ -17,6 +18,7 @@ const relay = createClaspRelay(runtime.public.relayUrl as string, { name: `doot-
 const room = useDootRoom({ relay, room: props.room, role: 'player', name: props.name, nameFilter: playerNameFilter })
 provideDootRoom(room)
 const birthdayBoard = useBirthdayBoard(room)
+const characters = useBirthdayCharacterPlayer(room, birthdayBoard)
 const boardRunReady = computed(() => !!birthdayBoard.value?.active && room.meta.value?.sessionRunId === birthdayBoard.value.active.runId)
 
 // Adopt the host's per-game theme once meta arrives; the app's global
@@ -73,14 +75,29 @@ onScopeDispose(() => {
       <div v-else-if="room.error.value" class="banner err">{{ room.error.value }}</div>
     </template>
     <template #top>
-      <span class="who"><Avatar :name="name" :id="room.me.value.id" :size="34" /> <span class="who-name">{{ name }}</span></span>
+      <BirthdayPlayerIdentity v-if="birthdayBoard" :id="room.me.value.id" :name="room.me.value.name" :size="34" />
+      <span v-else class="who"><Avatar :name="name" :id="room.me.value.id" :size="34" /> <span class="who-name">{{ name }}</span></span>
       <span class="conn mono" :class="{ live: room.connected.value }">
         {{ room.connected.value ? 'live' : '…' }}
       </span>
     </template>
-    <BirthdayBoard v-if="birthdayBoard && !birthdayBoard.active" :state="birthdayBoard" />
-    <SessionGameSurface v-else-if="birthdayBoard?.active && plugin && boardRunReady" :key="birthdayBoard.active.runId" :plugin="plugin" :view="PlayerView" :execution-id="birthdayBoard.active.runId" />
-    <div v-else-if="birthdayBoard?.active" class="loading">Der Host bereitet das Feld vor …</div>
+    <template v-if="birthdayBoard">
+      <BirthdayCharacterPicker v-if="characters.showPicker.value && characters.state.value" :key="birthdayBoard.sessionId"
+        :choices="characters.state.value.choices" :assignments="characters.state.value.assignments" :players="room.players.value"
+        :player-id="room.me.value.id" :disabled="!characters.canChoose.value" :waiting="!!characters.pending.value"
+        :error="characters.error.value" @confirm="characters.choose" />
+      <div v-else-if="!characters.state.value" class="loading" role="status">Die Gameshow wird geladen …</div>
+      <section v-else-if="!birthdayHasStarted(birthdayBoard)" class="phone-lobby">
+        <h1>Gameshow-Lobby</h1>
+        <BirthdayPlayerIdentity :id="room.me.value.id" :name="room.me.value.name" :size="96" />
+        <p role="status">Du bist bereit. Warte, bis der Moderator die Gameshow startet.</p>
+        <button v-if="characters.state.value.choices.length && !characters.state.value.locked" type="button" class="btn btn-ghost"
+          @click="characters.editing.value = true">Charakter wechseln</button>
+      </section>
+      <BirthdayBoard v-else-if="!birthdayBoard.active" :state="birthdayBoard" :player-id="room.me.value.id" />
+      <SessionGameSurface v-else-if="plugin && boardRunReady" :key="birthdayBoard.active.runId" :plugin="plugin" :view="PlayerView" :execution-id="birthdayBoard.active.runId" />
+      <div v-else class="loading">Der Host bereitet das Feld vor …</div>
+    </template>
     <component :is="PlayerView" v-else-if="plugin" :plugin="plugin" />
     <div v-else-if="notFound" class="loading deadroom">
       <h2>Can't find room {{ code }}</h2>
@@ -92,6 +109,8 @@ onScopeDispose(() => {
 </template>
 
 <style scoped>
+.phone-lobby { display:grid; justify-items:center; gap:16px; padding:24px 12px; text-align:center }
+.phone-lobby h1,.phone-lobby p { margin:0 }
 .who {
   display: flex;
   align-items: center;

@@ -46,6 +46,8 @@ export const guessContentSchema = z.object({
   options: z.array(guessOptionSchema).min(2).describe('At least two answers to choose from.'),
   /** Correct option index; stripped to -1 in the published content. */
   correct: z.number().int().default(0),
+  /** Private until reveal, just like the correct option. Optional for old games. */
+  explanation: z.string().max(4000).optional(),
   optionLayout: z
     .enum(['auto', 'grid', 'list'])
     .default('auto')
@@ -89,11 +91,12 @@ export const guessBlock = defineBlock<GuessContent, GuessInput>({
   isComplete: (_c, input) => input.choice != null,
   PlayerInput: GuessPlayer,
   HostDisplay: GuessHost,
+  Presentation: GuessHost,
   PlayerReveal: GuessReveal,
   // Withhold the answer index AND the reveal picture (it can BE the answer) until
   // the reveal; the question image and the options stay (shown during play).
-  redactContent: (c) => ({ ...c, correct: -1, revealImage: '' }),
-  answerOf: (c) => ({ correct: c.correct }),
+  redactContent: (c) => ({ ...c, correct: -1, revealImage: '', ...(c.explanation !== undefined ? { explanation: '' } : {}) }),
+  answerOf: (c) => ({ correct: c.correct, ...(c.explanation ? { explanation: c.explanation } : {}) }),
   // Public per-round reveal so phones can show right/wrong feedback. The correct
   // answer is only meant to be secret BEFORE reveal; publishing it now is fine.
   revealSummary: (ctx: RevealContext<GuessContent, GuessInput>) => {
@@ -104,6 +107,7 @@ export const guessBlock = defineBlock<GuessContent, GuessInput>({
       // The reveal picture is withheld from the published config; carry it here so
       // phones can show it at the reveal (this payload is published only at reveal).
       revealImage: ctx.content.revealImage ?? '',
+      ...((ctx.answer as { explanation?: string } | undefined)?.explanation ? { explanation: (ctx.answer as { explanation: string }).explanation } : {}),
     }
   },
   aggregate: (ctx: BlockResultsContext<GuessContent, GuessInput>): ResultsFragment => {

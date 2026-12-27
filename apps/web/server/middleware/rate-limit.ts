@@ -12,6 +12,7 @@ const MAX_WRITES = 40 // per IP per window
 // gallery + the results, a player offloading a dense drawing), so they get a more
 // generous bucket than game-save writes.
 const MAX_EPHEMERAL = 120
+const MAX_ROYALE_WRITES = 600
 const SWEEP_MS = 5 * 60_000
 
 interface Bucket {
@@ -41,7 +42,9 @@ export default defineEventHandler((event) => {
   if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return
   const path = event.path || ''
   const isEphemeral = path.startsWith('/api/rooms/') && path.includes('/blobs/')
+  const isRoyale = path.startsWith('/api/photo-royale/')
   if (
+    !isRoyale &&
     !path.startsWith('/api/games') &&
     !path.startsWith('/api/uploads') &&
     !path.startsWith('/api/client-errors') &&
@@ -55,14 +58,16 @@ export default defineEventHandler((event) => {
   // Anonymous, high-volume endpoints get their own bucket so a burst from one venue's
   // shared IP (an error storm, or report spam) can't starve a host's legitimate game
   // saves from that same IP.
-  const key = isEphemeral
+  const key = isRoyale
+    ? `photo-royale:${ip}`
+    : isEphemeral
     ? `eph:${ip}`
     : path.startsWith('/api/client-errors')
       ? `ce:${ip}`
       : path.startsWith('/api/reports')
         ? `rep:${ip}`
         : ip
-  if (limited(key, Date.now(), isEphemeral ? MAX_EPHEMERAL : MAX_WRITES)) {
+  if (limited(key, Date.now(), isRoyale ? MAX_ROYALE_WRITES : isEphemeral ? MAX_EPHEMERAL : MAX_WRITES)) {
     throw createError({ statusCode: 429, statusMessage: 'Too many requests, slow down a moment.' })
   }
 })

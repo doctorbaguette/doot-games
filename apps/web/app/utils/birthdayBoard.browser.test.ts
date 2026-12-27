@@ -15,8 +15,7 @@ describe.skipIf(process.env.DOOT_BOARD_E2E !== '1')('Birthday board browser flow
     const click = async (page: Page, name: string | RegExp) => { await page.getByRole('button', { name, exact: typeof name === 'string' }).click({ timeout: 30000 }) }
     try {
       await host.goto(`${origin}/host/birthday`)
-      await host.getByRole('button', { name: 'Feld starten' }).first().waitFor({ state: 'visible', timeout: 45000 })
-      await host.waitForFunction(() => !(document.querySelector('.cell button') as HTMLButtonElement)?.disabled, { timeout: 30000 })
+      await host.getByRole('heading', { name: 'Gameshow-Lobby' }).waitFor({ timeout: 30000 })
       const room = (await host.locator('.bar-right .code').innerText()).trim()
       expect(room).toHaveLength(4)
       const phones: Page[] = []
@@ -27,10 +26,11 @@ describe.skipIf(process.env.DOOT_BOARD_E2E !== '1')('Birthday board browser flow
         await phone.goto(`${origin}/play/${room}`)
         await phone.getByLabel('Your display name').fill(`Board ${i + 1}`)
         await click(phone, 'Join game')
-        await phone.locator('.birthday-board').waitFor({ timeout: 30000 })
+        await phone.locator('.phone-lobby').waitFor({ timeout: 30000 })
         phones.push(phone)
       }
-      await host.getByText('4 players', { exact: true }).waitFor({ timeout: 15000 })
+      await host.getByText('4 Teilnehmer verbunden', { exact: true }).waitFor({ timeout: 15000 })
+      await click(host, 'Gameshow starten')
       await host.screenshot({ path: join(tmpdir(), 'doot-birthday-board.png'), fullPage: true })
       await host.locator('.cell').filter({ hasText: 'BRAINS' }).getByRole('button').click()
       for (const phone of phones) {
@@ -40,7 +40,7 @@ describe.skipIf(process.env.DOOT_BOARD_E2E !== '1')('Birthday board browser flow
       await click(host, 'Reveal')
       await click(host, 'Final results')
       await click(host, 'Zurück zum Board · Feld abschließen')
-      for (const phone of phones) await phone.locator('.cell.done').waitFor()
+      for (const phone of phones) await phone.locator('.mobile-tile.done').waitFor()
       await host.reload()
       await host.locator('.cell.done').waitFor({ timeout: 30000 })
 
@@ -82,6 +82,21 @@ describe.skipIf(process.env.DOOT_BOARD_E2E !== '1')('Birthday board browser flow
         expect(count).toBe(2)
         await host.getByText('2 Tipps gespeichert', { exact: true }).waitFor({ timeout: 15000 })
         await click(host, 'Duell starten')
+        if (duel === 0) {
+          const spectator = (await Promise.all(phones.map(async phone => ({ phone, canBet: await phone.locator('.bet-window .choices button').count() })))).find(p => p.canBet)!.phone
+          await spectator.locator('.bet-window[data-match-status="running"]').waitFor({ timeout: 15000 })
+          for (const width of [320, 375, 390, 430]) {
+            await host.setViewportSize({ width, height: 950 })
+            await spectator.setViewportSize({ width, height: 850 })
+            expect(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+            expect(await spectator.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+            expect((await spectator.locator('.bet-window .choices button').first().boundingBox())!.height).toBeGreaterThanOrEqual(44)
+            await host.screenshot({ path: join(tmpdir(), `doot-duel-host-${width}.png`), fullPage: true })
+            await spectator.screenshot({ path: join(tmpdir(), `doot-duel-phone-${width}.png`), fullPage: true })
+          }
+          await host.setViewportSize({ width: 1440, height: 1050 })
+          await spectator.setViewportSize({ width: 390, height: 844 })
+        }
         await host.getByLabel('Sieger des laufenden Duells').selectOption({ index: 1 })
         await click(host, 'Ergebnis bestätigen · +1000 Punkte')
       }
